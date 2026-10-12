@@ -1,0 +1,5 @@
+$kind: http-request
+name: PUT api/admin/ads/id/valider
+url: ""
+method: GET
+order: 2949360790833646

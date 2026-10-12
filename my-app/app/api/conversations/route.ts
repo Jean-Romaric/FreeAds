@@ -1,6 +1,9 @@
 import { prisma } from '@/app/lib/prisma'
 import { getAuthUser } from '@/app/lib/auth'
 import { NextResponse } from 'next/server'
+import { notDelete } from '@/app/lib/sof-delete'
+import { Content } from 'next/font/google'
+// import { Context } from 'vm'
 
 
 // GET /api/conversations → mes conversations (où je suis user1 OU user2)
@@ -11,15 +14,15 @@ export async function GET(request: Request) {
         const conversation = await prisma.conversation.findMany({
             where: {
                 OR: [
-                    { user1Id: authUser.userId },
-                    { user2Id: authUser.userId }
-                ],
-                deletedAt: null //dem
-            },
+                    { user1Id: authUser.userId, deletedByUser1: null },
+                    { user2Id: authUser.userId, deletedByUser2: null }
+                ]
+            }, 
             include: {
                 ad: { select: { id: true, title: true, price: true } },
                 user1: { select: { id: true, name: true, picture: true } },
-                user2: { select: { id: true, name: true, picture: true } }
+                user2: { select: { id: true, name: true, picture: true } },
+                // messages: { select: { content: true}}
 
             },
             orderBy: { updatedAt: 'desc' }
@@ -100,3 +103,5 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })
     }
 }
+//Supprimer une conversation et ajout de sofDelete faux c'est pas ici
+//**Si je suprime une coversation sans fais exprès, je veux pourvoir la récrée...

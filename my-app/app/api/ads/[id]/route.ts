@@ -18,15 +18,18 @@ export async function GET(request: Request, context: Context) {
         }
 
         const ad = await prisma.ad.findUnique({
-            where: { id: Number(id) },
+            where: { 
+                id: Number(id),
+                deletedAt: null
+             },
             include: {
-                photos: true,  
+                photos: true,
                 category: true,
                 location: true,
                 user: {
                     select: { id: true, name: true, phone: true }//retourné le vendeur aussi sur detail annonce
                 }
-            }
+            },
         })
 
         if (!ad) {
@@ -53,11 +56,15 @@ export async function PUT(request: Request, context: Context) {
         }
         const ad = await prisma.ad.update({
             where: { id: Number(id) },
-            data: { 
-                title: body.title,
-                price: body.price,
-                description: body.description,
-                condition: body.condition,
+            data: {
+                // title: body.title,
+                // price: body.price,
+                // description: body.description,
+                // condition: body.condition,
+                ...(body.title !== undefined && { title: body.title }),
+                ...(body. price !== undefined && {  price: body. price }),
+                ...(body. description !== undefined && {  description: body. description }),
+                ...(body.  condition !== undefined && {   condition: body.  condition }),
                 ...(body.photos !== undefined && {
                     photos: {
                         deleteMany: {},
@@ -88,15 +95,17 @@ export async function DELETE(request: Request, context: Context) {
     try {
         const { id } = await context.params
         const authUser = getAuthUser(request);
+
         const existing = await prisma.ad.findUnique({ where: { id: Number(id) } })
-        if (!existing) {
+        if (!existing || existing.deletedAt !== null) {
             return NextResponse.json({ error: 'Annonce non trouvée' }, { status: 404 })
         }
         if (existing.userId !== authUser.userId) {
-            return NextResponse.json({ error: "Vous ne pouvez pas supprimer cette annonce" }, { status: 403 })
+            return NextResponse.json({ error: "'Accès refusé'" }, { status: 403 })
         }
-        await prisma.ad.delete({
-            where: { id: Number(id) }
+        await prisma.ad.update({
+            where: { id: Number(id) },
+            data: { deletedAt: new Date() }
         })
         return NextResponse.json({ message: "Annonce suprimée" })
     } catch (error: any) {

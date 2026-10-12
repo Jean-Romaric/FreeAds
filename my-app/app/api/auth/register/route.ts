@@ -10,11 +10,11 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: "Email requis" }, { status: 400 })
         }
         if(!body.name || typeof body.name !== "string"){
-            return NextResponse.json({error: "Votre no est requis"}, {status:400})
+            return NextResponse.json({error: "Votre nom n'est requis"}, {status:400})
         }
         const name = body.name.trim().replace(/\s+/g, ' ')
-        const emailRegex = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/g;
-        if (!emailRegex.test(body.email)) {
+        const emailRegex = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/g; 
+        if (!emailRegex.test(body.email)) {                                       //test(....)renvoie faux quant email forma non respecter, vrai quand l'email est respecter
             return NextResponse.json({ error: "Votre email n'est pas valide" }, { status: 400 })
         }
         if (!body.password  || body.password.length < 8) {

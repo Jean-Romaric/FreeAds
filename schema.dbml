@@ -1,0 +1,182 @@
+// Use DBML to define your database structure
+// Docs: https://dbml.dbdiagram.io/docs
+
+
+
+//-----------------------(1)--------------------------
+Enum user_role {
+  user
+  admin
+}
+
+Enum ad_condition {
+  nouveau
+  bon_etat
+  use
+}
+
+Enum ad_status {
+  active
+  vendue
+  en_attente
+}
+
+Table users {
+  id integer [primary key]
+  picture varchar(500)
+  name varchar(255)
+  email varchar(255) [not null, unique]
+  password varchar(255)
+  phone varchar(20)
+  role user_role [default: 'user']
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+  deleted_at timestamp [null]
+}
+
+Table categories {
+  id integer [primary key]
+  name varchar(255)
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+  deleted_at timestamp [null]
+}
+
+Table locations {
+  id integer [primary key]
+  ville varchar(255)
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+  deleted_at timestamp [null]
+}
+
+Table ads {
+  id integer [primary key]
+  user_id integer [not null]
+  category_id integer [not null]
+  location_id integer [not null]
+  title varchar(255)
+  price integer
+  description varchar(2000)
+  condition ad_condition
+  status ad_status [default: 'en_attente']
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+  deleted_at timestamp [null]
+
+  indexes {
+    user_id
+    category_id
+    location_id
+  }
+}
+
+Table photos {
+  id integer [primary key]
+  ad_id integer [not null]
+  url varchar(500) [not null]
+  created_at timestamp [default: `now()`]
+
+  indexes {
+    ad_id
+  }
+}
+
+Table favorites {
+  user_id integer [not null]
+  ad_id integer [not null]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+  deleted_at timestamp [null]
+
+  indexes {
+    (user_id, ad_id) [pk] //CLé composite
+  }
+}
+
+Table conversations {
+  id integer [primary key]
+  
+  ad_id integer [null]
+  user1_id integer [not null]
+  user2_id integer [not null]
+
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+  deleted_at timestamp [null]
+
+  indexes {
+    (ad_id, user1_id, user2_id) [unique]//
+    user1_id
+    user2_id
+  }
+
+  checks {
+    `user1_id <> user2_id`
+  }
+}
+
+Table messages {
+  id integer [primary key]
+  
+  conversation_id integer [not null]
+  sender_id integer [not null]
+  content varchar(2000)
+  
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+  deleted_at timestamp [null]
+
+  indexes {
+    conversation_id
+    sender_id
+  }
+}
+
+// ============================================
+// RELATIONS
+// ============================================
+
+ref: users.id < ads.user_id
+ref: categories.id < ads.category_id
+ref: locations.id < ads.location_id
+
+ref: ads.id < photos.ad_id [delete: cascade]
+
+ref: users.id < favorites.user_id [delete: cascade]
+ref: ads.id < favorites.ad_id [delete: cascade]
+
+ref: ads.id < conversations.ad_id [delete: set null]
+ref: users.id < conversations.user1_id
+ref: users.id < conversations.user2_id
+
+ref: users.id < messages.sender_id
+ref: conversations.id < messages.conversation_id [delete: cascade]
+//Une conversation contient plusieurs messages
+
+//Que se passe-t-il si un utilisateur essaie d'ajouter à nouveau l'annonce 10 ?
+//La base de données repère que le couple (1, 10) existe déjà. 
+//Elle bloque l'opération et renvoie une erreur d'unicité 
+//(Duplicate entry error), protégeant ainsi l'intégrité de tes données.
+
+
+
+//Records users(id, username, role) {
+  //0, 'Alice', 'admin'
+  //1, 'Bob', 'moderator'
+  //2, 'Candice', 'moderator'
+  //3, 'David', 'member'
+//}
+
+//Records follows(following_user_id, followed_user_id, created_at) {
+  //1, 0, '2026-01-01'
+  //3, 2, '2026-02-28'
+//}
+
+//Records posts(id, title, user_id) {
+  //0, 'Welcome to the forum!', 0
+  //1, 'Guidelines', 1
+  //2, 'Hello all!', 3
+//}
+
+

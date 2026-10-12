@@ -1,0 +1,1 @@
+export const notDelete = { deleteAt: null}

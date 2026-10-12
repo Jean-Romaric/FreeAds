@@ -1,0 +1,8 @@
+$kind: collection
+auth:
+  - id: 4f978f0d-71cb-499a-a647-22a3eeaaad78
+    type: bearer
+    name: Bearer Token
+    credentials:
+      token: "{{Allou_Token"
+order: 1791294940887

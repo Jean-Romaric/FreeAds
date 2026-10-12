@@ -8,7 +8,6 @@ type Context = {
     }>
 }
 
-
 //context (un objet qui contient, entre autres, params
 export async function GET(request: Request, context: Context) {
 
@@ -33,8 +32,7 @@ export async function GET(request: Request, context: Context) {
     }
 
 }
-
-
+//je dois faire une restiction suele l'admin peut modifier une catégorie
 export async function PUT(request: Request, context: Context) {
     try {
         const body = await request.json();
@@ -55,17 +53,20 @@ export async function PUT(request: Request, context: Context) {
         return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })
     }
 }
-
-
-
+//je dois faire une restiction suele l'admin peut supprimer une catégorie
 export async function DELETE(request: Request, context: Context) {
     try {
         const { id } = await context.params
-
-        await prisma.category.delete({
+        const existing = await prisma.category.findUnique({
             where: { id: Number(id) }
         })
-
+        if (!existing || existing.deletedAt !== null) {
+            return NextResponse.json({ error: 'Catégorie non trouvée' }, { status: 404 })
+        }
+        await prisma.category.update({
+            where: { id: Number(id) },
+            data: { deletedAt: new Date }
+        })
         return NextResponse.json({ message: "Categorie supprimée" });
 
     } catch (error) {
@@ -76,8 +77,6 @@ export async function DELETE(request: Request, context: Context) {
         return NextResponse.json({ error: "Erreur server" }, { status: 500 })
     }
 }
-
-
 function isPrismaNotFoundError(error: unknown): error is { code: 'P2025' } {
     return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2025'
 }

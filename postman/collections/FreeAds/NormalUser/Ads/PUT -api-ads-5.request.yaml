@@ -1,0 +1,5 @@
+$kind: http-request
+name: PUT /api/ads/5
+url: ""
+method: GET
+order: 4023341028777543

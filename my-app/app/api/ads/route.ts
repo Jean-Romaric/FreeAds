@@ -1,15 +1,17 @@
 import { prisma } from '@/app/lib/prisma'
-import { error } from 'console';
 import { NextResponse } from 'next/server'
 import { getAuthUser } from '@/app/lib/auth';
 
 
- 
+
 
 export async function GET(request: Request) {
     try {
         const ads = await prisma.ad.findMany({
-            where: { deletedAt: null },
+            where: {
+                deletedAt: null,
+                status: 'active'
+            },
             include: {
                 photos: true,
                 category: true,
@@ -22,6 +24,7 @@ export async function GET(request: Request) {
         });
         return NextResponse.json(ads);
     } catch (error) {
+        console.error(error)
         return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })
     }
 }
@@ -33,15 +36,14 @@ export async function POST(request: Request) {
         const body = await request.json()
         const authUser = getAuthUser(request)
         //console.log(authUser.userId);
-        
-        if(!authUser){
-            return NextResponse.json({error: "interdit"}, {status: 403})
-        }
+
+        // if (!authUser) {Cette ligne sert a rien
+        //     return NextResponse.json({ error: "interdit" }, { status: 403 })
+        // }
 
         if (typeof body.title !== 'string') {
             return NextResponse.json({ error: 'Le titre doit être une chaîne de caractères' }, { status: 400 })
         }
-
         const title = body.title.trim().replace(/\s+/g, ' ')
         if (title === '') {
             return NextResponse.json({ error: 'Le titre est requis' }, { status: 400 })
@@ -50,13 +52,9 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Le titre doit commencer par une lettre et contenir uniquement des lettres, chiffres, espaces, apostrophes ou tirets' }, { status: 400 })
         }
 
-
-
         if (!authUser.userId || !body.categoryId || !body.locationId) {
             return NextResponse.json({ error: "Il manque surement l'id d'un champs" }, { status: 400 })//message: un champ manquant
         }
-
-
 
         if (body.price !== undefined) {
             if (typeof body.price !== 'number' || isNaN(body.price)) {
@@ -75,17 +73,17 @@ export async function POST(request: Request) {
         if (Array.isArray(body.photos) && body.photos.length > 5) {
             return NextResponse.json({ error: 'Le nombre maximum de photos est 5' }, { status: 400 })
         }
-       // console.log(body.photos)
-        try{
-            for( const photo of body.photos){
+        // console.log(body.photos)
+        try {
+            for (const photo of body.photos) {
                 new URL(photo)
             }
-        }catch(error){
+        } catch (error) {
             console.error(error)
-            return NextResponse.json({error: "L'URL requis ou invalide"}, {status:500})
+            return NextResponse.json({ error: "L'URL requis ou invalide" }, { status: 500 })
         }
-        const description = body.description ? body.description.trim().replace(/\s+/g, ' ') : undefined        // Vérifie que les entités liées existent bien avant de créer l'annonce
-        const [user, category, location] = await Promise.all([
+        const description = body.description ? body.description.trim().replace(/\s+/g, ' ') : undefined       
+        const [user, category, location] = await Promise.all([ // Vérifie que les entités liées existent bien avant de créer l'annonce
             prisma.user.findUnique({ where: { id: Number(authUser.userId) } }),//ici
             prisma.category.findUnique({ where: { id: Number(body.categoryId) } }),
             prisma.location.findUnique({ where: { id: Number(body.locationId) } })
@@ -114,7 +112,10 @@ export async function POST(request: Request) {
             include: { photos: true, category: true, location: true }
         })
         return NextResponse.json(ad, { status: 201 });
-    } catch (error) {
+    } catch (error: any) {
+        if (error.message === 'ACCES NON AUTORISE') {
+            return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
+        }
         console.error(error)
         return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
     }

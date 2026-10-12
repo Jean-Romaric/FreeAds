@@ -1,0 +1,5 @@
+$kind: http-request
+name: GET /api/ads/me
+url: ""
+method: GET
+order: 3446145438236207

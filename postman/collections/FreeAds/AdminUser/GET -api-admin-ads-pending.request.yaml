@@ -1,0 +1,5 @@
+$kind: http-request
+name: GET /api/admin/ads/pending
+url: ""
+method: GET
+order: 2436459022670269

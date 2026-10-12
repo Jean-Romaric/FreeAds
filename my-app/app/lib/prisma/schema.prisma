@@ -1,0 +1,215 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+//Notes: bug 
+//champs:
+//updatedAt DateTime @updatedAt @map("updated_at")
+//
+//
+generator client {
+  provider = "prisma-client"
+  output   = "../../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum UserRole {
+  user
+  admin
+}
+
+enum AdCondition {
+  nouveau
+  bon_etat
+  use
+}
+
+enum AdStatus {
+  active
+  vendue
+  en_attente
+}
+
+// ============================================
+// USERS
+// ============================================
+
+model User {
+  id        Int       @id @default(autoincrement())
+  picture   String?   @db.VarChar(500)
+  name      String?   @db.VarChar(100)
+  email     String    @unique @db.VarChar(255)
+  password  String?   @db.VarChar(255)
+  phone     String?   @db.VarChar(20)//a ne pas utilisé dns l'app
+  role      UserRole  @default(user)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  // Relations inverses
+  ads              Ad[]
+  favorites        Favorite[]
+  conversationsAs1 Conversation[] @relation("ConversationUser1")
+  conversationsAs2 Conversation[] @relation("ConversationUser2")
+  messages         Message[]
+
+  @@map("users")
+}
+
+// ============================================
+// CATEGORIES
+// ============================================
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String?   @db.VarChar(255)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @map("updated_at")// pas neccessaire,  soit tu crée soit tu supprime.
+  deletedAt DateTime? @map("deleted_at")
+
+  ads Ad[]
+
+  @@map("categories")
+}
+
+// ============================================
+// LOCATIONS
+// ============================================
+
+model Location {
+  id        Int       @id @default(autoincrement())
+  ville     String?   @db.VarChar(255)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @map("updated_at")//pas neccessaire, soit tu crée soit tu supprime.
+  deletedAt DateTime? @map("deleted_at")
+
+  ads Ad[]//ceci c'est pour retrouver ls annonces qui appartienent a une location pk "s"
+
+  @@map("locations")
+}
+
+// ============================================
+// ADS
+// Un utilisateur peut publier 0, 1 ou plusieurs annonces
+// ============================================
+
+model Ad {
+  id          Int          @id @default(autoincrement())
+  userId      Int          @map("user_id")
+  categoryId  Int          @map("category_id")
+  locationId  Int          @map("location_id")
+  title       String?      @db.VarChar(255)
+  price       Int?
+  description String?      @db.VarChar(2000)
+  condition   AdCondition?
+  status      AdStatus     @default(en_attente)
+  rejectionReason String?  @db.VarChar(500) @map("rejection_reason") 
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @default(now()) @map("updated_at")// arevoir
+  deletedAt   DateTime?    @map("deleted_at")
+
+  user     User     @relation(fields: [userId], references: [id])//une annonce peut apptenir a un seul user(user), c'est pourquoi ya pas de "s"
+  category Category @relation(fields: [categoryId], references: [id])//une annonce peut appt a une seul caté(category)pas "s"
+  location Location @relation(fields: [locationId], references: [id])//mm chose
+
+  photos        Photo[]
+  favorites     Favorite[]
+  conversations Conversation[]
+
+  @@index([userId])
+  @@index([categoryId])
+  @@index([locationId])
+  @@map("ads")
+}
+
+// ============================================
+// PHOTOS
+// Plusieurs photos par annonce
+// ============================================
+
+model Photo {
+  id        Int      @id @default(autoincrement())
+  adId      Int      @map("ad_id")
+  url       String   @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  ad Ad @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@index([adId])
+  @@map("photos")
+}
+
+// ============================================
+// FAVORITES
+// Empêche un utilisateur de liker deux fois la même annonce
+// ============================================
+
+model Favorite {
+  userId    Int       @map("user_id")
+  adId      Int       @map("ad_id")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade) //
+  ad   Ad   @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@id([userId, adId])
+  @@map("favorites")
+}
+
+// ============================================
+// CONVERSATIONS
+// Une conversation concerne une annonce et deux utilisateurs
+// ad_id nullable : si l'annonce est supprimée, la conversation est conservée
+// ============================================
+
+model Conversation {
+  id             Int       @id @default(autoincrement())
+  adId           Int?      @map("ad_id")
+  user1Id        Int       @map("user1_id")
+  user2Id        Int       @map("user2_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @default(now()) @map("updated_at")
+  deletedByUser1 DateTime? @map("deleted_by_user1")
+  deletedByUser2 DateTime? @map("deleted_by_user2")
+
+  ad    Ad?  @relation(fields: [adId], references: [id], onDelete: SetNull)
+  user1 User @relation("ConversationUser1", fields: [user1Id], references: [id])
+  user2 User @relation("ConversationUser2", fields: [user2Id], references: [id])
+
+  messages Message[]
+
+  @@unique([adId, user1Id, user2Id])
+  @@index([user1Id])
+  @@index([user2Id])
+  @@map("conversations")
+}
+
+// ============================================
+// MESSAGES
+// ============================================
+
+model Message {
+  id             Int       @id @default(autoincrement())
+  conversationId Int       @map("conversation_id")
+  senderId       Int       @map("sender_id")
+  content        String?   @db.VarChar(2000)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @default(now()) @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id])
+
+  @@index([conversationId])
+  @@index([senderId])
+  @@map("messages")
+}
