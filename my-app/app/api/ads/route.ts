@@ -1,6 +1,7 @@
 import { prisma } from '@/app/lib/prisma'
 import { NextResponse } from 'next/server'
 import { getAuthUser } from '@/app/lib/auth';
+import { isValidCloudinaryUrl } from '@/app/lib/cloudinary-url';
 
 
 
@@ -73,16 +74,25 @@ export async function POST(request: Request) {
         if (Array.isArray(body.photos) && body.photos.length > 5) {
             return NextResponse.json({ error: 'Le nombre maximum de photos est 5' }, { status: 400 })
         }
-        // console.log(body.photos)
-        try {
-            for (const photo of body.photos) {
-                new URL(photo)
+
+        // ads (photos)
+        if (Array.isArray(body.photos)) {// Array.isArray() permet de vérifier si une valeur est un tableau (Array) 
+            const allValid = body.photos.every(
+                (url: unknown) => typeof url === 'string' && isValidCloudinaryUrl(url)
+            )
+            if (!allValid) {
+                return NextResponse.json({ error: 'Une ou plusieurs photos sont invalides' }, { status: 400 })
             }
-        } catch (error) {
-            console.error(error)
-            return NextResponse.json({ error: "L'URL requis ou invalide" }, { status: 500 })
         }
-        const description = body.description ? body.description.trim().replace(/\s+/g, ' ') : undefined       
+        // try {
+        //     for (const photo of body.photos) {
+        //         new URL(photo)
+        //     }
+        // } catch (error) {
+        //     console.error(error)
+        //     return NextResponse.json({ error: "L'URL requis ou invalide" }, { status: 500 })
+        // }
+        const description = body.description ? body.description.trim().replace(/\s+/g, ' ') : undefined
         const [user, category, location] = await Promise.all([ // Vérifie que les entités liées existent bien avant de créer l'annonce
             prisma.user.findUnique({ where: { id: Number(authUser.userId) } }),//ici
             prisma.category.findUnique({ where: { id: Number(body.categoryId) } }),

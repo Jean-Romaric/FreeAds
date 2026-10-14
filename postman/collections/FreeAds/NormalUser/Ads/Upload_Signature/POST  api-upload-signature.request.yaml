@@ -1,0 +1,5 @@
+$kind: http-request
+name: POST  api/upload/signature
+url: ""
+method: GET
+order: 1000

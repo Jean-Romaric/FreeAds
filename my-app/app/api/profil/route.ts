@@ -1,8 +1,8 @@
 import { prisma } from '@/app/lib/prisma'
 import { NextResponse } from 'next/server'
 import { getAuthUser } from '@/app/lib/auth'
-import { error } from 'console'
 import bcrypt from "bcrypt"
+import { isValidCloudinaryUrl } from '@/app/lib/cloudinary-url'
 //Pour un user de de voir ses infos
 type Context = {
     params: Promise<{
@@ -34,78 +34,72 @@ export async function GET(request: Request, context: Context) {
     }
 }
 //Modifier ses infos
+
 export async function PUT(request: Request, context: Context) {
     try {
-        //ici les champs sons opptionnels car il s'agit d'une modification
-        //  des informations personnel de l'utilisateur connecté 
         const authUser = getAuthUser(request)
         const body = await request.json()
 
+        // name (optionnel)
+        let name: string | undefined = undefined
         if (body.name !== undefined) {
-            if (typeof body.name !== 'string' || body.name.length() < 2 || body.name.length() > 100 || body.name === null) {
+            if (typeof body.name !== 'string') {
                 return NextResponse.json({ error: "Nom invalide" }, { status: 400 })
             }
+            const normalizedName = body.name.trim().replace(/\s+/g, ' ')
+            if (normalizedName.length < 2 || normalizedName.length > 100) {
+                return NextResponse.json({ error: "Le nom doit contenir entre 2 et 100 caractères" }, { status: 400 })
+            }
+            name = normalizedName
         }
-        const name = body.name.trim().replace(/\s+/g, ' ')
-        if (name === '') {
-            return NextResponse.json({ error: "Nom invalide" }, { status: 400 })
-        }
-        // l'utilisateur n'est ps obligé d'entré une photo (pas de !body.picture), on verifi seulement au cas ou il rentre une photo
 
+        // picture (optionnelle, null = supprimer la photo)
         if (body.picture !== undefined && body.picture !== null) {
-            if (typeof body.picture !== 'string') {         // 
-                return NextResponse.json({ error: "Nom invalide" }, { status: 400 })
-            }
-            try {
-                new URL(body.picture)
-            } catch (erreur) {
-                console.error(error)
-                NextResponse.json({ error: "Erreur picture" }, { status: 400 })
+            if (typeof body.picture !== 'string' || !isValidCloudinaryUrl(body.picture)) {
+                return NextResponse.json({ error: "Photo de profil invalide" }, { status: 400 })
             }
         }
-        // si body.picture === null //je dois verifier aussi que body.picture est diff de "null"
-        //email
-        const emailRegex = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/g
-        //!body.email c'est comme si je disais que ici l'email est obli
-        if (body.email !== undefined) {
 
-            if (typeof body.picture !== 'string' || !emailRegex.test(body.email)) {
+        // email (optionnel)
+        if (body.email !== undefined) {
+            const emailRegex = /^[\w.-]+@([\w-]+\.)+[\w-]{2,4}$/
+            if (typeof body.email !== 'string' || !emailRegex.test(body.email)) {
                 return NextResponse.json({ error: "Email invalide" }, { status: 400 })
             }
             const existingEmail = await prisma.user.findUnique({ where: { email: body.email } })
-
             if (existingEmail && existingEmail.id !== authUser.userId) {
-                return NextResponse.json({ error: "Email invalide" }, { status: 409 })
+                return NextResponse.json({ error: "Cet email est déjà utilisé" }, { status: 409 })
             }
-
         }
-        // si body.email === null //je dois verifier aussi que body.picture est diff de "null"
-        let hashedPassword: string | undefined = undefined
+
+        // password (optionnel)
+        let hashedPassword: string | undefined      
         if (body.password !== undefined) {
-            if (typeof body.password !== 'string' || body.length < 8) {
-                return NextResponse.json({ error: "Mot de passe doit contenir moins 8 caractères" }, { status: 400 })
+            if (typeof body.password !== 'string' || body.password.length < 8) {
+                return NextResponse.json({ error: "Le mot de passe doit contenir au moins 8 caractères" }, { status: 400 })
             }
             hashedPassword = await bcrypt.hash(body.password, 10)
         }
+
         const user = await prisma.user.findUnique({ where: { id: authUser.userId } })
-        if (!user || user.deletedAt != null) {
+        if (!user || user.deletedAt !== null) {
             return NextResponse.json({ error: "Interdit" }, { status: 403 })
         }
+
         const userUpdated = await prisma.user.update({
             where: { id: authUser.userId },
             data: {
-                ...(body.name !== undefined && { name: body.name }),
+                ...(name !== undefined && { name }),
                 ...(body.picture !== undefined && { picture: body.picture }),
                 ...(body.email !== undefined && { email: body.email }),
-                ...(body.hashedPassword !== undefined && { password: body.hashedPassword }),
+                ...(hashedPassword !== undefined && { password: hashedPassword })
             },
-            select: { id: true, name: true, email: true, role: true }
+            select: { id: true, name: true, email: true, picture: true, phone: true, role: true }
         })
-        //4.Si oui modifier son ou ses infos et reourner un reponse avec ses infos modif
-        return NextResponse.json(userUpdated, { status: 201 })
+
+        return NextResponse.json(userUpdated, { status: 200 })
     } catch (error: any) {
-        console.error(error)
-        if (error.message === 'ACCES NON AUTORISE') {
+        if (error.message === 'UNAUTHORIZED') {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         console.error(error)

@@ -1,6 +1,2 @@
 $kind: collection
-auth:
-  - id: 69efc23b-1748-4814-bef4-3473c55e9237
-    type: bearer
-    name: Bearer Token
 order: 4427768527318638
