@@ -71,8 +71,11 @@ export async function POST(request: Request) {
         if (body.photos !== undefined && !Array.isArray(body.photos)) {
             return NextResponse.json({ error: 'Les photos doivent être envoyées dans un tableau' }, { status: 400 })
         }
-        if (Array.isArray(body.photos) && body.photos.length > 5) {
-            return NextResponse.json({ error: 'Le nombre maximum de photos est 5' }, { status: 400 })
+        if (Array.isArray(body.photos) && body.photos.length > 3) {
+            return NextResponse.json({ error: 'Le nombre maximum de photos est 3' }, { status: 400 })
+        }
+        if (Array.isArray(body.photos) && body.photos.length === 0) {
+            return NextResponse.json({ error: 'Au moins une photo requise' }, { status: 400 })
         }
 
         // ads (photos)
