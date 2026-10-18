@@ -14,7 +14,7 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: "Email requis" }, { status: 400 })
         }
 
-        if (!body.name || typeof body.name !== "string") {
+        if (!body.name || typeof body.name !== "string"|| body.name === "") {
             return NextResponse.json({ error: "Votre nom n'est requis" }, { status: 400 })
         }
 
