@@ -1,6 +1,5 @@
 import { getAuthUser } from "@/app/lib/auth"
 import { prisma } from "@/app/lib/prisma"
-import { error } from "console"
 import { NextResponse } from "next/server"
 
 
@@ -18,19 +17,24 @@ export async function GET(request: Request, context: Context) {
         }
 
         const ad = await prisma.ad.findUnique({
-            where: { 
+            where: {
                 id: Number(id),
-                deletedAt: null
-             },
+                deletedAt: null,
+                status: 'active',
+            },
+            omit: { rejectionReason: true },
             include: {
-                photos: true,
-                category: true,
-                location: true,
+                photos: { orderBy: { id: 'asc' } },
+                category: { select: { id: true, name: true } },
+                location: { select: { id: true, ville: true } },
                 user: {
                     select: { id: true, name: true, phone: true }//retourné le vendeur aussi sur detail annonce
                 }
             },
         })
+        if (!ad || ad.deletedAt !== null || ad.status !== 'active') {
+            return NextResponse.json({ error: 'Annonce introuvable' }, { status: 404 })
+        }
 
         if (!ad) {
             return NextResponse.json({ error: "Annonce pas trouvée" }, { status: 404 })
@@ -62,9 +66,9 @@ export async function PUT(request: Request, context: Context) {
                 // description: body.description,
                 // condition: body.condition,
                 ...(body.title !== undefined && { title: body.title }),
-                ...(body. price !== undefined && {  price: body. price }),
-                ...(body. description !== undefined && {  description: body. description }),
-                ...(body.  condition !== undefined && {   condition: body.  condition }),
+                ...(body.price !== undefined && { price: body.price }),
+                ...(body.description !== undefined && { description: body.description }),
+                ...(body.condition !== undefined && { condition: body.condition }),
                 ...(body.photos !== undefined && {
                     photos: {
                         deleteMany: {},

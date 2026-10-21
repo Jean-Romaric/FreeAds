@@ -21,6 +21,7 @@ export async function GET(request: Request) { //recuperer mes favories
             },
             orderBy: { createdAt: 'desc' }
         })
+        
         return NextResponse.json(favorites);
 
     } catch (error: any) {

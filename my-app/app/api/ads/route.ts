@@ -37,11 +37,12 @@ export async function GET(request: Request) {
         const minPrice = readInt(params, 'minPrice')
         const maxPrice = readInt(params, 'maxPrice')
         const cursor = readInt(params, 'cursor')//cursor = referencement ds la pagination
-        const limit = Math.min(Math.max(readInt(params, 'limit') ?? 20, 1), 30)//?? <=> [Noulish coalescing]
+        const limit = Math.min(Math.max(readInt(params, 'limit') ?? 5, 1), 30)//?? <=> [Noulish coalescing]
                                                                                 //si limit est undefined, limit prend 20(limit = 20), limit par defaut c'est 20
         if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
             return NextResponse.json({ error: 'minPrice ne peut pas dépasser maxPrice' }, { status: 400 })
         }
+        
 
         const conditionParam = params.get('condition') || undefined
         if (conditionParam !== undefined && !CONDITIONS.includes(conditionParam as Condition)) {
@@ -49,10 +50,10 @@ export async function GET(request: Request) {
         }
         const condition = conditionParam as Condition | undefined
 
-        const ads = await prisma.ad.findMany({//tout se que se trouve ici s'excute dans la bd
+        const ads = await prisma.ad.findMany({ 
             where: {
                 deletedAt: null,
-                status: 'active', // seules les annonces validées sont publiques
+                status: 'active',
                 ...(q !== undefined && { title: { contains: q, mode: 'insensitive' } }),//insensitive <=> insensive a la casse
                 ...(categoryId !== undefined && { categoryId }),
                 ...(locationId !== undefined && { locationId }),
