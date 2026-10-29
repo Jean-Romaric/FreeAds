@@ -18,13 +18,13 @@ function escapeHtml(text: string): string {
 export async function sendWelcomeEmail(to: string, name: string | null) {
   const displayName = name ? escapeHtml(name) : 'à vous'
 
-  const { error } = await resend.emails.send({//destructuring, objet retourné par resend, {"data": { "id": "f437cat..." },"error": null}
+  const { error } = await resend.emails.send({                                                                                            //destructuring, objet retourné par resend, {"data": { "id": "f437cat..." },"error": null}
     from: FROM,
     to,
     subject: 'Bienvenue sur FreeAds',
     html: `
       <h2>Bienvenue ${displayName} !</h2>
-      <p>Votre compte FreeAds a bien été créé.</p>
+      <p>Votre compte a bien été créé.</p>
       <p>Vous pouvez dès maintenant publier vos annonces. Chaque annonce est validée
       par notre équipe avant d'apparaître sur le site.</p>
     `
@@ -45,7 +45,7 @@ export async function sendPasswordResetEmail(to: string, name: string | null, to
       <p>Bonjour ${displayName},</p>
       <p>Vous avez demandé à réinitialiser votre mot de passe.</p>
       <p><a href="${link}">Choisir un nouveau mot de passe</a></p>
-      <p>Ce lien est valable 1 heure. Si vous n'êtes pas à l'origine de cette demande,
+      <p>Ce lien est valable pendant 1 heure. Si vous n'êtes pas à l'origine de cette demande,
       ignorez simplement cet email : votre mot de passe ne sera pas modifié.</p>
     `
   })

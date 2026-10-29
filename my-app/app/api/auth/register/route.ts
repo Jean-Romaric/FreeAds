@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import jwt from 'jsonwebtoken'
 import bcrypt from "bcrypt";
 import { isValidCloudinaryUrl } from "@/app/lib/cloudinary-url";
+import { sendWelcomeEmail } from '@/app/lib/email'
 
 
 
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: "Email requis" }, { status: 400 })
         }
 
-        if (!body.name || typeof body.name !== "string"|| body.name === "") {
+        if (!body.name || typeof body.name !== "string" || body.name === "") {
             return NextResponse.json({ error: "Votre nom n'est requis" }, { status: 400 })
         }
 
@@ -69,9 +70,12 @@ export async function POST(request: Request) {
             process.env.JWT_SECRET as string,
             { expiresIn: '7d' }
         )
+        await sendWelcomeEmail(user.email, user.name)
+
         return NextResponse.json({ token, user }, { status: 201 })
     } catch (error) {
         console.error(error);
+        console.error('Email de bienvenue non envoyé :', error)
         return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
     }
 }

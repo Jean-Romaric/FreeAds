@@ -8,7 +8,7 @@ import { defineConfig } from "prisma/config";
 export default defineConfig({
   schema: "app/lib/prisma/schema.prisma",
   migrations: {
-    path: "prisma/migrations",
+    path: "app/lib/prisma/migrations",
     seed: "tsx prisma/seed.ts",// pour remplir la bd avec des données test
   },
   datasource: {
