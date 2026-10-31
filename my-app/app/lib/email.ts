@@ -22,6 +22,7 @@ export async function sendWelcomeEmail(to: string, name: string | null) {
     from: FROM,
     to,
     subject: 'Bienvenue sur FreeAds',
+    // replyTo: 'kouakou3.akpoue@uvci.edu.ci', // Mets ici ton vrai e-mail ou une adresse de support que tu consultes
     html: `
       <h2>Bienvenue ${displayName} !</h2>
       <p>Votre compte a bien été créé.</p>
