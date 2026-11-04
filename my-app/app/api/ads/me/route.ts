@@ -20,7 +20,7 @@ export async function GET(request: Request) {
     return NextResponse.json(ads)
   } catch (error: any) {
     console.error(error)
-    if (error.message === 'UNAUTHORIZED') {
+    if (error.message === 'ACCES NON AUTORISE') {
       return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
     }
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })

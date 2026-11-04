@@ -9,7 +9,7 @@ type Context = {
         adId: string
     }>
 }
-//IL manque voir un favori
+//Il manque voir un favori
 export async function GET(reqest: Request, context: Context) {
     try {
         const authUser = getAuthUser(reqest)
@@ -47,7 +47,6 @@ export async function GET(reqest: Request, context: Context) {
         return NextResponse.json({ error: "Erreur server" }, { status: 500 })
     }
 }
-
 
 // DELETE /api/favorites/5 → retirer l'annonce 5 de mes favoris
 export async function DELETE(request: Request, context: Context) {

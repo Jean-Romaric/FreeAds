@@ -1,11 +1,16 @@
 import { prisma } from '@/app/lib/prisma'
 import { NextResponse } from 'next/server'
-
+import { getAuthUser } from '@/app/lib/auth'
+import { requireAdmin } from '@/app/lib/auth'
 
 type Context = {
     params: Promise<{
         id: string
     }>
+}
+
+function isPrismaNotFoundError(error: unknown): error is { code: 'P2025' } {
+    return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2025'
 }
 
 export async function GET(request: Request, context: Context) {
@@ -30,13 +35,12 @@ export async function GET(request: Request, context: Context) {
         return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })
     }
 }
-function isPrismaNotFoundError(error: unknown): error is { code: 'P2025' } {
-    return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2025'
-}
 
-//je dois faire une restiction suel l'admin peut modifier  une localisation
+//seul l'admin peut modifier  une localisation
 export async function PUT(request: Request, context: Context) {
     try {
+        const authUser = getAuthUser(request)
+        requireAdmin(authUser)
         const body = await request.json()
         const { id } = await context.params
 
@@ -55,7 +59,13 @@ export async function PUT(request: Request, context: Context) {
 
         return NextResponse.json(location);
 
-    } catch (error) {
+    } catch (error: any) {
+        if (error.message === 'FORBIDDEN_NOT_ADMIN') {
+            return NextResponse.json({ error: 'Réservé aux administrateurs' }, { status: 403 })
+        }
+        if (error.message === 'ACCES NON AUTORISE') {
+            return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
+        }
         console.error(error)
         if (isPrismaNotFoundError(error)) {
             return NextResponse.json({ error: "Localisation nom trouvée" }, { status: 404 })
@@ -64,11 +74,12 @@ export async function PUT(request: Request, context: Context) {
     }
 }
 
-
-//je dois faire une restiction suel l'admin peut supprimer une localisation
+// seul l'admin peut supprimer une localisation
 export async function DELETE(request: Request, context: Context) {
 
     try {
+        const authUser = getAuthUser(request)
+        requireAdmin(authUser)
         const { id } = await context.params
         const existing = await prisma.location.findUnique({ where: { id: Number(id) } })
         if (!existing || existing.deletedAt !== null) {
@@ -81,7 +92,13 @@ export async function DELETE(request: Request, context: Context) {
         })
 
         return NextResponse.json({ message: "Localisation supprimée" })
-    } catch (error) {
+    } catch (error: any) {
+        if (error.message === 'FORBIDDEN_NOT_ADMIN') {
+            return NextResponse.json({ error: 'Réservé aux administrateurs' }, { status: 403 })
+        }
+        if (error.message === 'ACCES NON AUTORISE') {
+            return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
+        }
         console.error(error)
         if (isPrismaNotFoundError(error)) {
             return NextResponse.json({ error: "Localisation nom trouvée" }, { status: 404 })

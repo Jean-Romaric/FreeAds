@@ -33,16 +33,12 @@ export async function GET(request: Request) { //recuperer mes favories
     }
 }
 
-
 export async function POST(request: Request) {//ajouter une annonce aux favoris
-
     try {
-
         //userId_adId estune clé composite
         const authUser = getAuthUser(request);
         const body = await request.json()
         // console.log(body);
-
         if (!body.adId) {
             //body{
             //adId:5

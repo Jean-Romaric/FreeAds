@@ -97,14 +97,12 @@ export async function GET(request: Request) {
         //     },
         //     orderBy: { createdAt: 'desc' }
         // });
-        return NextResponse.json(ads);
+        //return NextResponse.json(ads);
     } catch (error) {
         console.error(error)
         return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })
     }
 }
-
-
 
 export async function POST(request: Request) {
     try {

@@ -1,0 +1,5 @@
+$kind: http-request
+name: GET api/admin/dashboard
+url: ""
+method: GET
+order: 2949360790834646

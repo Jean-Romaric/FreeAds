@@ -2,7 +2,6 @@ $kind: collection
 variables:
   base_url: ""
   Admin_Token: ""
-  Allou_Token: ""
 auth:
   - id: 5745f5f0-4aac-4fbd-976a-34e9d774f754
     type: jwt

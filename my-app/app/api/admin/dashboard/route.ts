@@ -83,11 +83,11 @@ export async function GET(request: Request) {
       }))
     })
   } catch (error: any) {
-    if (error.message === 'UNAUTHORIZED') {
+    if (error.message === 'ACCES NON AUTORISE') {
       return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
     }
     if (error.message === 'FORBIDDEN_NOT_ADMIN') {
-      return NextResponse.json({ error: 'Réservé aux administrateurs' }, { status: 403 })
+      return NextResponse.json({ error: 'Interdit' }, { status: 403 })
     }
     console.error(error)
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })

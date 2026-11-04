@@ -78,7 +78,7 @@ function ResetPasswordForm() {
           </Link>
         </div>
       </div>
-    )
+    )     
   }
 
   return (

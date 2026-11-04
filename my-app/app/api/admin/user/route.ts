@@ -5,7 +5,7 @@ import { getAuthUser } from '@/app/lib/auth'
 import { requireAdmin } from '@/app/lib/auth'
 
 
-
+//* A ajouter des recherches sur les users, par nom, par email, 
 export async function GET(request: Request,) {
     try {
         //1 voir les users connecter

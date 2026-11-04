@@ -75,7 +75,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ token, user }, { status: 201 })
     } catch (error) {
         console.error(error);
-        console.error('Email de bienvenue non envoyé :', error)
+        // console.error('Email de bienvenue non envoyé :', error)
         return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
     }
 }
