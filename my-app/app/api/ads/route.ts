@@ -141,6 +141,9 @@ export async function POST(request: Request) {
                 return NextResponse.json({ error: 'Le prix dépasse la valeur maximale autorisée' }, { status: 400 })
             }
         }
+        if (body.photos === undefined) {
+            return NextResponse.json({ error: 'Au moins une photo requise' }, { status: 400 })
+        }
         if (body.photos !== undefined && !Array.isArray(body.photos)) {
             return NextResponse.json({ error: 'Les photos doivent être envoyées dans un tableau' }, { status: 400 })
         }
@@ -160,14 +163,7 @@ export async function POST(request: Request) {
                 return NextResponse.json({ error: 'Une ou plusieurs photos sont invalides' }, { status: 400 })
             }
         }
-        // try {
-        //     for (const photo of body.photos) {
-        //         new URL(photo)
-        //     }
-        // } catch (error) {
-        //     console.error(error)
-        //     return NextResponse.json({ error: "L'URL requis ou invalide" }, { status: 500 })
-        // }
+
         const description = body.description ? body.description.trim().replace(/\s+/g, ' ') : undefined
         const [user, category, location] = await Promise.all([ // Vérifie que les entités liées existent bien avant de créer l'annonce
             prisma.user.findUnique({ where: { id: Number(authUser.userId) } }),//ici

@@ -21,7 +21,7 @@ export async function GET(reqest: Request, context: Context) {
                 userId_adId: {
                     userId: authUser.userId,
                     adId: Number(adId)
-                }
+                },
             },
             include: {
                 ad: {

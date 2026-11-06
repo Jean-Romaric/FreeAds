@@ -25,7 +25,7 @@ export async function POST(request: Request) {
         const timestamp = Math.round(Date.now() / 1000)
 
         const signature = cloudinary.utils.api_sign_request(
-            { timestamp, folder, allowed_formats: ALLOWED_FORMATS },
+            { timestamp, folder}, //allowed_formats: ALLOWED_FORMATS 
             process.env.CLOUDINARY_API_SECRET as string
         )
 
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
             signature,
             timestamp,//expire au bout d’une heure environ
             folder,
-            allowedFormats: ALLOWED_FORMATS,
+            // allowedFormats: ALLOWED_FORMATS,
             apiKey: process.env.CLOUDINARY_API_KEY,
             cloudName: process.env.CLOUDINARY_CLOUD_NAME
         })
