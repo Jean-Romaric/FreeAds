@@ -141,7 +141,7 @@ export async function POST(request: Request) {
                 return NextResponse.json({ error: 'Le prix dépasse la valeur maximale autorisée' }, { status: 400 })
             }
         }
-        if (body.photos === undefined) {
+        if (body.photos === undefined){
             return NextResponse.json({ error: 'Au moins une photo requise' }, { status: 400 })
         }
         if (body.photos !== undefined && !Array.isArray(body.photos)) {
