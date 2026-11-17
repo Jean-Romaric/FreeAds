@@ -37,8 +37,8 @@ export async function POST(request: Request) {
             apiKey: process.env.CLOUDINARY_API_KEY,
             cloudName: process.env.CLOUDINARY_CLOUD_NAME
         })
-    } catch (error: any) {
-        if (error.message === 'ACCES NON AUTORISE') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
         }
         console.error(error)

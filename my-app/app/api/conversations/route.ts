@@ -29,8 +29,8 @@ export async function GET(request: Request) {
         })
         return NextResponse.json(conversation, { status: 200 })
 
-    } catch (error: any) {
-        if (error.message === 'ACCES NON AUTORISE') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: 'Non Autorisé' }, { status: 401 })
         }
         console.error(error)
@@ -95,8 +95,8 @@ export async function POST(request: Request) {
         })
         return NextResponse.json(conversation, { status: 201 })
 
-    } catch (error: any) {
-        if (error.message === 'ACCES NON AUTORISE') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         console.error(error)

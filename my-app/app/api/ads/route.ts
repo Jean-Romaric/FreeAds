@@ -38,11 +38,11 @@ export async function GET(request: Request) {
         const maxPrice = readInt(params, 'maxPrice')
         const cursor = readInt(params, 'cursor')//cursor = referencement ds la pagination
         const limit = Math.min(Math.max(readInt(params, 'limit') ?? 5, 1), 30)//?? <=> [Noulish coalescing]
-                                                                                //si limit est undefined, limit prend 20(limit = 20), limit par defaut c'est 20
+        //si limit est undefined, limit prend 20(limit = 20), limit par defaut c'est 20
         if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
             return NextResponse.json({ error: 'minPrice ne peut pas dépasser maxPrice' }, { status: 400 })
         }
-        
+
 
         const conditionParam = params.get('condition') || undefined
         if (conditionParam !== undefined && !CONDITIONS.includes(conditionParam as Condition)) {
@@ -50,7 +50,7 @@ export async function GET(request: Request) {
         }
         const condition = conditionParam as Condition | undefined
 
-        const ads = await prisma.ad.findMany({ 
+        const ads = await prisma.ad.findMany({
             where: {
                 deletedAt: null,
                 status: 'active',
@@ -99,6 +99,12 @@ export async function GET(request: Request) {
         // });
         //return NextResponse.json(ads);
     } catch (error) {
+        if (error instanceof Error && error.message.startsWith('INVALID_')) {
+            return NextResponse.json(
+                { error: 'Un paramètre numérique est invalide' },
+                { status: 400 }
+            )
+        }
         console.error(error)
         return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })
     }
@@ -141,7 +147,7 @@ export async function POST(request: Request) {
                 return NextResponse.json({ error: 'Le prix dépasse la valeur maximale autorisée' }, { status: 400 })
             }
         }
-        if (body.photos === undefined){
+        if (body.photos === undefined) {
             return NextResponse.json({ error: 'Au moins une photo requise' }, { status: 400 })
         }
         if (body.photos !== undefined && !Array.isArray(body.photos)) {
@@ -194,8 +200,8 @@ export async function POST(request: Request) {
             include: { photos: true, category: true, location: true }
         })
         return NextResponse.json(ad, { status: 201 });
-    } catch (error: any) {
-        if (error.message === 'ACCES NON AUTORISE') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         console.error(error)

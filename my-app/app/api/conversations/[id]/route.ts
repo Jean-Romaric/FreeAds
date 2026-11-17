@@ -61,8 +61,8 @@ export async function GET(request: Request, context: Context) {
         }
 
         return NextResponse.json(conversation)
-    } catch (error: any) {
-        if (error.message === 'ACCES NON AUTORISE') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
         }
         console.error(error)
@@ -100,8 +100,8 @@ export async function DELETE(request: Request, context: Context) {
         })
 
         return NextResponse.json({ message: 'Conversation supprimée de votre côté' })
-    } catch (error: any) {
-        if (error.message === 'ACCES NON AUTORISE') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
         }
         return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })

@@ -24,8 +24,8 @@ export async function GET(request: Request) { //recuperer mes favories
         
         return NextResponse.json(favorites);
 
-    } catch (error: any) {
-        if (error.message === 'ACCES NON AUTORISE') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })//401 :PAs connecté du tout
         }
         console.error(error)
@@ -82,8 +82,8 @@ export async function POST(request: Request) {//ajouter une annonce aux favoris
 
         return NextResponse.json(favorites, { status: 201 })
 
-    } catch (error: any) {
-        if(error.message === "ACCES NON AUTORISE"){
+    } catch (error) {
+        if (error instanceof Error && error.message === "ACCES NON AUTORISE") {
             return NextResponse.json({error: "Non Autorisé"}, {status: 401})
         }
         console.error(error)

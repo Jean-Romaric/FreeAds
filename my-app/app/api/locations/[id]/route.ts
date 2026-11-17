@@ -59,11 +59,11 @@ export async function PUT(request: Request, context: Context) {
 
         return NextResponse.json(location);
 
-    } catch (error: any) {
-        if (error.message === 'FORBIDDEN_NOT_ADMIN') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'FORBIDDEN_NOT_ADMIN') {
             return NextResponse.json({ error: 'Réservé aux administrateurs' }, { status: 403 })
         }
-        if (error.message === 'ACCES NON AUTORISE') {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         console.error(error)
@@ -92,11 +92,11 @@ export async function DELETE(request: Request, context: Context) {
         })
 
         return NextResponse.json({ message: "Localisation supprimée" })
-    } catch (error: any) {
-        if (error.message === 'FORBIDDEN_NOT_ADMIN') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'FORBIDDEN_NOT_ADMIN') {
             return NextResponse.json({ error: 'Réservé aux administrateurs' }, { status: 403 })
         }
-        if (error.message === 'ACCES NON AUTORISE') {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         console.error(error)

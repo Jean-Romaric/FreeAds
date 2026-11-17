@@ -39,8 +39,8 @@ export async function GET(reqest: Request, context: Context) {
         //     where: { id: Number(id) }
         // });
 
-    } catch (error: any) {
-        if (error.message === 'ACCES NON AUTORISE') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: "Erreur serve" }, { status: 401 })
         }
         console.error(error)
@@ -89,8 +89,8 @@ export async function DELETE(request: Request, context: Context) {
         })
         return NextResponse.json({ error: "Annonce retiré des favories" })
 
-    } catch (error: any) {
-        if (error.message === 'ACCES NON AUTORISE') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         console.error(error)

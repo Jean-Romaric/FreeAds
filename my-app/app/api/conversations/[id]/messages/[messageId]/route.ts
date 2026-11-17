@@ -49,8 +49,8 @@ export async function DELETE(request: Request, context: Context) {
     })
 
     return NextResponse.json({ message: 'Message supprimé' })
-  } catch (error: any) {
-    if (error.message === 'ACCES NON AUTORISE') {
+  } catch (error) {
+    if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
       return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
     }
     console.error(error)

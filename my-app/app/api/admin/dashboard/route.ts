@@ -82,11 +82,11 @@ export async function GET(request: Request) {
         adsCount: c._count.ads
       }))
     })
-  } catch (error: any) {
-    if (error.message === 'ACCES NON AUTORISE') {
+  } catch (error) {
+    if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
       return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
     }
-    if (error.message === 'FORBIDDEN_NOT_ADMIN') {
+    if (error instanceof Error && error.message === 'FORBIDDEN_NOT_ADMIN') {
       return NextResponse.json({ error: 'Interdit' }, { status: 403 })
     }
     console.error(error)

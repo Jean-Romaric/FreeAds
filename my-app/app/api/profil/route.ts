@@ -4,13 +4,7 @@ import { getAuthUser } from '@/app/lib/auth'
 import bcrypt from "bcrypt"
 import { isValidCloudinaryUrl } from '@/app/lib/cloudinary-url'
 //Pour un user de de voir ses infos
-type Context = {
-    params: Promise<{
-        id: string
-    }>
-}
-
-export async function GET(request: Request, context: Context) {
+export async function GET(request: Request) {
     try {
         //1 voir user connecter
         const authUser = getAuthUser(request)
@@ -25,8 +19,8 @@ export async function GET(request: Request, context: Context) {
         }
         return NextResponse.json(user, { status: 200 })
         //4recuperer ses infos en base aec son id
-    } catch (error: any) {
-        if (error.message === 'ACCES NON AUTORISE') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         console.error(error)
@@ -35,7 +29,7 @@ export async function GET(request: Request, context: Context) {
 }
 //Modifier ses infos
 
-export async function PUT(request: Request, context: Context) {
+export async function PUT(request: Request) {
     try {
         const authUser = getAuthUser(request)
         const body = await request.json()
@@ -98,8 +92,8 @@ export async function PUT(request: Request, context: Context) {
         })
 
         return NextResponse.json(userUpdated, { status: 200 })
-    } catch (error: any) {
-        if (error.message === 'UNAUTHORIZED') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {//ici
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         console.error(error)
@@ -107,7 +101,7 @@ export async function PUT(request: Request, context: Context) {
     }
 }
 //Supprimer ses infos
-export async function DELETE(request: Request, context: Context) {
+export async function DELETE(request: Request) {
     try {
         //1 verifier que user est authentifié
         const authUser = getAuthUser(request)
@@ -123,9 +117,10 @@ export async function DELETE(request: Request, context: Context) {
             where: { id: authUser.userId },
             data: { deletedAt: new Date() }
         })
-    } catch (error: any) {
+        return NextResponse.json("Profil supprimé avec succès")
+    } catch (error) {
         console.error(error)
-        if (error.message === 'ACCES NON AUTORISE') {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         console.error(error)

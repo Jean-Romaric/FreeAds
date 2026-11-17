@@ -76,18 +76,18 @@ export async function PUT(request: Request, context: Context) {
                     }
                 }),
                 ...(body.categoryId !== undefined && { categoryId: Number(body.categoryId) }),//Elle permet d'ajouter categoryId à l'objet data seulement si le client l'a envoyé dans sa requête sinon, elle n'ajoute rien du tout (pas même une clé avec undefined). 
-                ...(body.location !== undefined && { locationId: Number(body.locationId) })
+                ...(body.locationId !== undefined && { locationId: Number(body.locationId) })
             },
             include: { photos: true, category: true, location: true }
         });
         return NextResponse.json(ad);
-    } catch (error: any) {
+    } catch (error) {
 
         console.error(error);
         if (isPrismaNotFoundError(error)) {
             return NextResponse.json({ error: 'Annonce non trouvée' }, { status: 404 })
         }
-        if (error.message == "ACCES NON AUTORISE") {
+        if (error instanceof Error && error.message === "ACCES NON AUTORISE") {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
 
@@ -112,12 +112,12 @@ export async function DELETE(request: Request, context: Context) {
             data: { deletedAt: new Date() }
         })
         return NextResponse.json({ message: "Annonce suprimée" })
-    } catch (error: any) {
+    } catch (error) {
         console.error(error)
         if (isPrismaNotFoundError(error)) {
             return NextResponse.json({ error: "Categories nom trouvée" }, { status: 404 })
         }
-        if (error.message == "ACCES NON AUTORISE") {
+        if (error instanceof Error && error.message === "ACCES NON AUTORISE") {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })

@@ -26,32 +26,45 @@ export async function POST(request: Request): Promise<Response> {
         }
         const category = await prisma.category.create({ data: { name: body.name } });
         return NextResponse.json(category, { status: 201 })
-    } catch (error: any) {
-        if (error.message === 'FORBIDDEN_NOT_ADMIN') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'FORBIDDEN_NOT_ADMIN') {
             return NextResponse.json({ error: 'Réservé aux administrateurs' }, { status: 403 })
         }
-        if (error.message === 'ACCES NON AUTORISE') {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         console.error(error)
         return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
     }
 }
-//je dois faire une restiction suel l'admin peut supprimer les catégories
+//je dois faire une restiction sul l'admin peut supprimer les catégories
 export async function DELETE(request: Request) {
     try {
         const authUser = getAuthUser(request)
         requireAdmin(authUser)
-        await prisma.category.deleteMany();
-        return NextResponse.json({ message: "Tout categories supprimées" })
-    } catch (error: any) {
-        if (error.message === 'FORBIDDEN_NOT_ADMIN') {
-            return NextResponse.json({ error: 'Réservé aux administrateurs' }, { status: 403 })
+
+        const result = await prisma.category.updateMany({
+            where: { deletedAt: null },
+            data: { deletedAt: new Date() }
+        })
+
+        return NextResponse.json({
+            message: "Tout categories supprimées",
+            deletedCount: result.count
+        })
+    } catch (error) {
+        if (error instanceof Error && error.message === 'FORBIDDEN_NOT_ADMIN') {
+            return NextResponse.json(
+                { error: 'Erreur ' },
+                { status: 403 }
+            )
         }
-        if (error.message === 'ACCES NON AUTORISE') {
-            return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
+
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
+            return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
         }
+
         console.error(error)
-        return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })
+        return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
     }
 }

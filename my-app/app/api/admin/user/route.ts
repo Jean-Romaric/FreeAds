@@ -17,11 +17,11 @@ export async function GET(request: Request,) {
         })
 
         return NextResponse.json(user, { status: 200 })
-    } catch (error: any) {
-        if (error.message === 'FORBIDDEN_NOT_ADMIN') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'FORBIDDEN_NOT_ADMIN') {
             return NextResponse.json({ error: 'Réservé aux administrateurs' }, { status: 403 })
         }
-        if (error.message === 'ACCES NON AUTORISE') {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         console.error(error)

@@ -25,12 +25,12 @@ export async function PUT(request: Request, context: Context) {
     })
 
     return NextResponse.json(updated)
-  } catch (error: any) {
+  } catch (error) {
     console.error(error)
-    if (error.message === 'UNAUTHORIZED') {
+    if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
       return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
     }
-    if (error.message === 'FORBIDDEN_NOT_ADMIN') {
+    if (error instanceof Error && error.message === 'FORBIDDEN_NOT_ADMIN') {
       return NextResponse.json({ error: 'Réservé aux administrateurs' }, { status: 403 })
     }
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })

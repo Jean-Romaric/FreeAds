@@ -45,7 +45,6 @@ export async function POST(request: Request) {
             data: { userId: user.id, tokenHash: tokenHash, expiresAt: expiresAt }
           })
         ])
-        console.log(token);
 
         try {
           await sendPasswordResetEmail(user.email, user.name, token)

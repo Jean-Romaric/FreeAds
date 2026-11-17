@@ -30,8 +30,8 @@ export async function GET(request: Request, context: Context) {
         }
         return NextResponse.json(user, { status: 200 })
         //4recuperer ses infos en base aec son id
-    } catch (error: any) {
-        if (error.message === 'ACCES NON AUTORISE') {
+    } catch (error) {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         console.error(error)
@@ -55,15 +55,16 @@ export async function DELETE(request: Request, context: Context) {
         }
         //3 le supprimeeer et envoyer une reponse
         await prisma.user.update({
-            where: { id: authUser.userId },
+            where: { id: Number(id) },
             data: { deletedAt: new Date() }
         })
-    } catch (error: any) {
+        return NextResponse.json("Utilisateur sipprimé")
+    } catch (error) {
         console.error(error)
-        if (error.message === 'FORBIDDEN_NOT_ADMIN') {
+        if (error instanceof Error && error.message === 'FORBIDDEN_NOT_ADMIN') {
             return NextResponse.json({ error: 'Réservé aux administrateurs' }, { status: 403 })
         }
-        if (error.message === 'ACCES NON AUTORISE') {
+        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
         }
         console.error(error)
