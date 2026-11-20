@@ -21,7 +21,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Email requis' }, { status: 400 })
     }
 
-    const email = body.email.trim()
+    const email = body.email.trim() 
 
     const user = await prisma.user.findFirst({
       where: { email: { equals: email, mode: 'insensitive' }, deletedAt: null }
