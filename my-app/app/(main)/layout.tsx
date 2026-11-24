@@ -1,9 +1,16 @@
-export default function MainLayout({ children }: { children: React.ReactNode }) {
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+
+export default function MainLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <div>
-      <header>Mon en-têtê</header>
-      <main>{children}</main>
-      <footer>Mon pied de page</footer>
+    <div className="flex min-h-screen flex-col bg-[#F6F8F7] text-gray-900">
+      <Header />
+      <main className="flex-1">{children}</main>
+      <Footer />
     </div>
-  )
+  );
 }
