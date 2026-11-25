@@ -1,58 +1,65 @@
-import Link from "next/link";
+'use client'
+
+import Link from 'next/link'
+import { useAuth } from '@/hooks/useAuth'
+
+const linkClass = 'px-2 py-2 text-stone-700 hover:text-emerald-800'
 
 export default function Header() {
+  const { user, loading, logout } = useAuth()
+
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#12372A] text-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="text-xl font-bold tracking-tight">
-          Free<span className="text-[#F7A440]">Ads</span>
+    <header className="sticky top-0 z-20 border-b border-stone-200 bg-white">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <Link href="/" className="text-xl font-bold text-emerald-800">
+          FreeAds
         </Link>
 
-        {/* Recherche */}
-        <form
-          action="/annonces"
-          method="GET"
-          role="search"
-          className="order-3 flex w-full flex-1 overflow-hidden rounded-lg bg-white md:order-none md:w-auto md:max-w-xl"
-        >
-          <input
-            type="search"
-            name="search"
-            placeholder="Que cherchez-vous ?"
-            aria-label="Rechercher une annonce"
-            className="w-full px-4 py-2 text-sm text-gray-900 outline-none"
-          />
-          <button
-            type="submit"
-            className="bg-[#F7A440] px-4 text-sm font-semibold text-[#12372A] hover:bg-[#f9b35f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        <nav className="flex flex-wrap items-center justify-end gap-1 text-sm">
+          <Link
+            href="/ads/new"
+            className="rounded-lg bg-amber-400 px-3 py-2 font-semibold text-stone-900 hover:bg-amber-300"
           >
-            Rechercher
-          </button>
-        </form>
+            Publier une annonce
+          </Link>
 
-        {/* Navigation */}
-        {/* TODO: quand AuthContext sera prêt, afficher "Mon compte" / "Déconnexion" si connecté */}
-        <nav className="ml-auto flex items-center gap-2 text-sm">
-          <Link
-            href="/connexion"
-            className="rounded-lg px-3 py-2 hover:bg-white/10"
-          >
-            Connexion
-          </Link>
-          <Link
-            href="/inscription"
-            className="rounded-lg px-3 py-2 hover:bg-white/10"
-          >
-            Inscription
-          </Link>
-          <Link
-            href="/annonces/nouvelle"
-            className="rounded-lg bg-[#F7A440] px-4 py-2 font-semibold text-[#12372A] hover:bg-[#f9b35f]"
-          >
-            Déposer une annonce
-          </Link>
+          {!loading && !user && (
+            <>
+              <Link href="/login" className={linkClass}>
+                Connexion
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-lg border border-stone-300 px-3 py-2 text-stone-700 hover:border-emerald-800"
+              >
+                Inscription
+              </Link>
+            </>
+          )}
+
+          {!loading && user && (
+            <>
+              <Link href="/favorites" className={linkClass}>
+                Favoris
+              </Link>
+              <Link href="/messages" className={linkClass}>
+                Messages
+              </Link>
+              <Link href="/me/ads" className={linkClass}>
+                Mes annonces
+              </Link>
+              {user.role === 'admin' && (
+                <Link href="/admin" className={linkClass}>
+                  Administration
+                </Link>
+              )}
+              <button onClick={logout} className={linkClass}>
+                Déconnexion
+              </button>
+            </>
+          )}
         </nav>
       </div>
     </header>
-  );
+  )
 }
