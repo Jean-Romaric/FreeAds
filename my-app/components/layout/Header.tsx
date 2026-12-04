@@ -2,11 +2,19 @@
 
 import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
+import { log } from 'console'
 
 const linkClass = 'px-2 py-2 text-stone-700 hover:text-emerald-800'
 
 export default function Header() {
   const { user, loading, logout } = useAuth()
+
+  let n = 5;
+
+  3<n && 7<=n && (
+    console.log("Bonjour")
+  ) 
+
 
   return (
     <header className="sticky top-0 z-20 border-b border-stone-200 bg-white">
@@ -57,7 +65,7 @@ export default function Header() {
                 Déconnexion
               </button>
             </>
-          )}
+          )}          
         </nav>
       </div>
     </header>

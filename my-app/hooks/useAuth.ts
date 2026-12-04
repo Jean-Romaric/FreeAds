@@ -2,8 +2,10 @@ export function useAuth() {
 
 
     let user = {    
-        role : "admin"
-    }, loading = false
+        role : "user"
+    }
+    
+    let loading = true
     
     function logout (){
         return "logout"
