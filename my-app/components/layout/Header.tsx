@@ -2,18 +2,19 @@
 
 import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
-import { log } from 'console'
 
 const linkClass = 'px-2 py-2 text-stone-700 hover:text-emerald-800'
 
 export default function Header() {
   const { user, loading, logout } = useAuth()
 
-  let n = 5;
+  console.log("Resultat de ;;"+ user.role)
 
-  3<n && 7<=n && (
-    console.log("Bonjour")
-  ) 
+  // let n = 5;
+
+  // 3<n && 5<=n && (
+  //   console.log("Bonjour")
+  // ) 
 
 
   return (
@@ -31,7 +32,7 @@ export default function Header() {
             Publier une annonce
           </Link>
 
-          {!loading && !user && (
+          {!loading && !user && ( //true, true <=> pas de chargement, ya d'utilisateur connecter
             <>
               <Link href="/login" className={linkClass}>
                 Connexion

@@ -14,13 +14,22 @@ export default function HomeAds() {
 
   useEffect(() => {
     // Une seule requête : les 8 premières = récentes, les 8 suivantes = plus anciennes
-    getAds(PER_SECTION * 2)
-      .then((data) => setAds(data.ads))
-      .catch(() => setError(true))
-      .finally(() => setLoading(false))
+    const loadAds = async () => {
+      try {
+        const data = await getAds(PER_SECTION * 2)
+        setAds(data.ads)
+        console.log(data)
+      } catch {
+        setError(true)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadAds()
   }, [])
 
-  if (error) {
+  if (error) { // voici l'erreur stylisé ici
     return (
       <p className="mx-auto max-w-6xl px-4 py-10 text-red-700">
         Impossible de charger les annonces.
@@ -34,6 +43,7 @@ export default function HomeAds() {
   return (
     <>
       <AdsSection id="annonces" title="Annonces récentes" ads={recent} loading={loading} />
+
       {older.length > 0 && <AdsSection title="Annonces plus anciennes" ads={older} />}
     </>
   )

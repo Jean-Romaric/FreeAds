@@ -1,17 +1,11 @@
+import { useContext } from 'react'
+import { AuthContext } from '@/app/context/AuthContext'
+ 
 export function useAuth() {
-
-
-    let user = {    
-        role : "user"
-    }
-    
-    let loading = true
-    
-    function logout (){
-        return "logout"
-    } ;
-
-
-
-    return { user, loading, logout };
+  const context = useContext(AuthContext)
+  if (!context) {
+    throw new Error('useAuth doit être utilisé à l\'intérieur de AuthProvider')
+  }
+  return context
 }
+ 

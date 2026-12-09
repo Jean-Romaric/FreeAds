@@ -13,7 +13,8 @@ export default function AdsSection({ id, title, ads, loading = false }: Props) {
     <section id={id} className="mx-auto max-w-6xl px-4 py-10">
       <h2 className="text-2xl font-bold text-stone-900">{title}</h2>
 
-      {loading && <p className="mt-4 text-stone-500">Chargement des annonces…</p>}
+      {loading && <p className="mt-4 text-stone-500">Je dois ajouter un squelleton pour les chargements</p>}
+     
       {!loading && ads.length === 0 && (
         <p className="mt-4 text-stone-500">Aucune annonce pour le moment.</p>
       )}
@@ -26,5 +27,5 @@ export default function AdsSection({ id, title, ads, loading = false }: Props) {
         </div>
       )}
     </section>
-  )
+  ) 
 }

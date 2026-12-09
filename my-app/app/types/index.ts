@@ -20,3 +20,10 @@ export type AdsResponse = {
   nextCursor: number | null
   hasMore: boolean
 }
+
+export type AuthUser = {
+  id: number
+  email: string
+  name: string | null
+  role: 'user' | 'admin'
+}

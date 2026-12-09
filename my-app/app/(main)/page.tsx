@@ -7,6 +7,7 @@ import HomeAds from '@/components/home/HomeAds'
 export default function HomePage() {
   return (
     <>
+    
       <Hero />
       <CategoriesSection />
       <HomeAds />

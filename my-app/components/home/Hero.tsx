@@ -3,9 +3,8 @@ import Link from 'next/link'
 
 export default function Hero() {
   return (
-    <section
-      className="bg-stone-800 bg-cover bg-center"
-      style={{ backgroundImage: "url('/hero.jpg')" }}
+    <section className="bg-stone-800 bg-cover bg-center"
+      style={{ backgroundImage: "url('/next.svg')" }}
     >
       <div className="bg-stone-950/60">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:py-28">
