@@ -6,7 +6,7 @@ import type { AuthUser } from '@/app/types/index'
 type AuthContextType = {
   user: AuthUser | null
   token: string | null
-  loading: boolean
+  loading: boolean 
   login: (token: string, user: AuthUser) => void
   logout: () => void
 }

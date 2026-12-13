@@ -31,7 +31,7 @@ export default function LoginPage() {
   }
 
   return (
-    <>
+    <> 
       <h1 className="text-2xl font-bold text-stone-900">Connexion</h1>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">

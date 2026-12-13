@@ -20,5 +20,5 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   }
 
   if (!res.ok) throw new Error(data?.error ?? 'Une erreur est survenue')
-  return data as T
+  return data as T 
 }

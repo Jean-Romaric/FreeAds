@@ -6,6 +6,7 @@ export default function Field({ label, id, ...props }: Props) {
       <label htmlFor={id} className="mb-1 block text-sm font-medium text-stone-700">
         {label}
       </label>
+      
       <input
         id={id}
         {...props}

@@ -8,7 +8,7 @@ const linkClass = 'px-2 py-2 text-stone-700 hover:text-emerald-800'
 export default function Header() {
   const { user, loading, logout } = useAuth()
 
-  console.log("Resultat de ;;"+ user.role)
+  // console.log("Resultat de ;;"+ user.role)
 
   // let n = 5;
 
