@@ -1,16 +1,32 @@
-type Props = React.InputHTMLAttributes<HTMLInputElement> & { label: string }
+type Props = {
+  label?: string
+  id: string
+  type?: string
+  value: string
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
+  placeholder?:string
+  required?: boolean
+  autoComplete?: string
+  className:string
+  maxLength:number
+}
 
-export default function Field({ label, id, ...props }: Props) {
+
+export default function Field(props  : Props) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-stone-700">
-        {label}
+      <label htmlFor={props.id} className="mb-1 block text-sm font-medium text-stone-700">
+        {props.label}
       </label>
-      
       <input
-        id={id}
-        {...props}
-        className="w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/30"
+        id={props.id}
+        type={props.type}
+        value={props.value}
+        onChange={props.onChange}
+        required={props.required}
+        autoComplete={props.autoComplete}
+        className={props.className}
+        maxLength={props.maxLength}
       />
     </div>
   )

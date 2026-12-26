@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { getAds } from '@/app/services/ads.service'
 import type { Ad } from '@/app/types'
 import AdsSection from './AdsSection'
+import { AdFilters } from '@/app/types'
 
 const PER_SECTION = 8
 
@@ -11,6 +12,7 @@ export default function HomeAds() {
   const [ads, setAds] = useState<Ad[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+
 
   useEffect(() => {
     // Une seule requête : les 8 premières = récentes, les 8 suivantes = plus anciennes

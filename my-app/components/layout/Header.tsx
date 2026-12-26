@@ -8,21 +8,13 @@ const linkClass = 'px-2 py-2 text-stone-700 hover:text-emerald-800'
 export default function Header() {
   const { user, loading, logout } = useAuth()
 
-  // console.log("Resultat de ;;"+ user.role)
-
-  // let n = 5;
-
-  // 3<n && 5<=n && (
-  //   console.log("Bonjour")
-  // ) 
-
-
   return (
     <header className="sticky top-0 z-20 border-b border-stone-200 bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link href="/" className="text-xl font-bold text-emerald-800">
           FreeAds
         </Link>
+        <span>Bonjour <span className='text-3xl' >{user?.name}</span> </span>
 
         <nav className="flex flex-wrap items-center justify-end gap-1 text-sm">
           <Link

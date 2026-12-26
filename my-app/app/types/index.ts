@@ -3,6 +3,11 @@ export type Category = {
   name: string | null
 }
 
+export type LocationItem = {
+  id: number,
+  ville: string | null
+}
+
 export type Ad = {
   id: number
   title: string | null
@@ -26,4 +31,13 @@ export type AuthUser = {
   email: string
   name: string | null
   role: 'user' | 'admin'
+}
+
+export type AdFilters = {
+  q?: string //q: string	Obligatoire, doit être une chaîne, q?:Facultatif, si présent doit être une chaîne
+  categoryId?: string
+  locationId?: string
+  minPrice?: string
+  maxPrice?: string
+  condition?: 'nouveau' | 'bon_etat' | 'use'
 }

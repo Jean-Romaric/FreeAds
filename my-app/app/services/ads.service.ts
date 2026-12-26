@@ -1,9 +1,31 @@
 import type { AdsResponse } from '@/app/types'
+import type { AdFilters } from '@/app/types'
 
-export async function getAds(limit = 16): Promise<AdsResponse> {
-  const res = await fetch(`/api/ads?limit=${limit}`)
+
+
+export async function getAds(limit=16, filters: AdFilters={}): Promise<AdsResponse> {
+  const params = new URLSearchParams()
+
+
+
+  if (filters.q) params.set("q", filters.q)
+  if (filters.categoryId) params.set("categoryId", filters.categoryId)
+  if (filters.locationId) params.set("locationId",filters.locationId)
+  if (filters.minPrice) params.set("minPrice",filters.minPrice)
+  if (filters.maxPrice) params.set("maxPrice",filters.maxPrice)
+  if (filters.condition) params.set("condition",filters.condition)  
+  params.set('limit', String(limit))//set n'accepte que du text
+
+  const res = await fetch(`/api/ads?${params.toString()}`)
   if (!res.ok) {
     throw new Error('Impossible de charger les annonces')
   }
+
+ //----tetes
+  let data = await res.json
+  console.log("Reponse: ", data)
+
   return res.json()//on transforme la reponse en objet javacript
 }
+
+

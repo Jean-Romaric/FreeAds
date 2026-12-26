@@ -25,7 +25,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const savedUser = localStorage.getItem('user')
       if (savedToken && savedUser) {
         setToken(savedToken)
-        setUser(JSON.parse(savedUser))
+        setUser(JSON.parse(savedUser))//convetit en objet javascript
       }
     } catch {
       // données illisibles : on reste déconnecté
@@ -34,10 +34,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   function login(newToken: string, newUser: AuthUser) {
+
     localStorage.setItem('token', newToken)
-    localStorage.setItem('user', JSON.stringify(newUser))
+    localStorage.setItem('user', JSON.stringify(newUser))// met en text json
     setToken(newToken)
     setUser(newUser)
+
   }
 
   function logout() {

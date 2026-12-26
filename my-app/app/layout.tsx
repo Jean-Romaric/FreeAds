@@ -26,6 +26,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <AuthProvider>{children}</AuthProvider>
+        {/* <AuthContext.Provider value={{ user, token, loading, login, logout }}>
+          <login /> et on utilise useAuth() dans login pour recuperer les info d'authentification
+        </AuthContext.Provider> */}
       </body>
     </html>
   );
