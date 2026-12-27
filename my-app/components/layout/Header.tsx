@@ -2,6 +2,8 @@
 
 import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
+import { Suspense } from 'react'
+import SearchBar from '../ui/SearchBar'
 
 const linkClass = 'px-2 py-2 text-stone-700 hover:text-emerald-800'
 
@@ -14,7 +16,9 @@ export default function Header() {
         <Link href="/" className="text-xl font-bold text-emerald-800">
           FreeAds
         </Link>
-        <span>Bonjour <span className='text-3xl' >{user?.name}</span> </span>
+        <Suspense fallback={null}>
+            <SearchBar />
+          </Suspense>
 
         <nav className="flex flex-wrap items-center justify-end gap-1 text-sm">
           <Link

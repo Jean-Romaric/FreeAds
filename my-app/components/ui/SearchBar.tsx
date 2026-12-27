@@ -54,7 +54,7 @@ export default function SearchBar() {
 
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto w-full max-w-2xl px-2 sm:px-0">
+    <form onSubmit={handleSubmit} className="mx-auto lg:w-[360px] max-w-2xl px-2 sm:px-0">
       <div className="relative">
         <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3">
           <svg
@@ -86,7 +86,6 @@ export default function SearchBar() {
           onChange={(e) => setText(e.target.value)}
 
         />
-
         {/* {error && (
           <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
             {error}

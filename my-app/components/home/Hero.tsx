@@ -16,9 +16,7 @@ export default function Hero() {
           <p className="mt-4 max-w-xl text-lg text-stone-200">
             Téléphones, vêtements, véhicules, maison : chaque annonce est vérifiée avant publication.
           </p>
-          <Suspense fallback={null}>
-            <SearchBar />
-          </Suspense>
+          
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/ads/new"
