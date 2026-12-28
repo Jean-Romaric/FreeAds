@@ -1,3 +1,17 @@
+export type AdDetail = {
+  id: number
+  title: string | null//pour null, cela veut dire que le titre n'est pas obligé ??
+  price: number | null
+  description: string | null
+  condition: 'nouveau' | 'bon_etat' | 'use' | null
+  createdAt: string
+  photos: { id: number; url: string }[]
+  category: { id: number; name: string | null }
+  location: { id: number; ville: string | null }
+  user: { id: number; name: string | null; picture: string | null }
+}
+
+
 export type Category = {
   id: number
   name: string | null
@@ -8,7 +22,7 @@ export type LocationItem = {
   ville: string | null
 }
 
-export type Ad = {
+export type Ad = {  
   id: number
   title: string | null
   price: number | null

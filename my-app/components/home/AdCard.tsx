@@ -17,9 +17,7 @@ export default function AdCard({ ad }: { ad: Ad }) {
       href={`/ads/${ad.id}`}
       className="block overflow-hidden rounded-lg border border-stone-200 bg-white hover:border-emerald-700"
     >       
-
       <div className="aspect-[4/3] bg-stone-100">
-
         {photo ? (
           <img src={photo} alt={ad.title ?? 'Annonce'} className="h-full w-full object-cover" />  // object-cover veux dire quoi avec h-full w-full
         ) : (

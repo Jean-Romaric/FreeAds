@@ -20,7 +20,6 @@ export default function HomeAds() {
       try {
         const data = await getAds(PER_SECTION * 2)
         setAds(data.ads)
-        console.log(data)
       } catch {
         setError(true)
       } finally {
