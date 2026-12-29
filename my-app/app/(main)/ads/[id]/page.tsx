@@ -6,12 +6,7 @@ import { useParams } from 'next/navigation'
 import { getAdById } from '@/app/services/ads.service'
 import type { AdDetail } from '@/app/types'
 import PhotoGallery from '@/components/ads/PhotoGallery'
-
-const CONDITION_LABELS = {
-  nouveau: 'Nouveau',
-  bon_etat: 'Bon état',
-  use: 'Usagé',
-}
+import AdInfo from '@/components/ads/AdInfo'
 
 export default function AdDetailPage() {
   const params = useParams()
@@ -68,18 +63,6 @@ export default function AdDetailPage() {
     }
   }, [id])
 
-  // Textes calculés seulement quand l'annonce est chargée
-  let price = ''
-  let publishedDate = ''
-  if (ad) {
-    if (ad.price !== null) {
-      price = ad.price.toLocaleString('fr-FR') + ' FCFA'
-    } else {
-      price = 'Prix non précisé'
-    }
-    publishedDate = new Date(ad.createdAt).toLocaleDateString('fr-FR')
-  }
-
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       {loading && <p className="text-stone-500">Chargement…</p>}
@@ -100,27 +83,7 @@ export default function AdDetailPage() {
             photos={ad.photos}
             title={ad.title ? ad.title : 'Annonce'}
           />
-          <div>
-            <p className="text-2xl font-bold text-emerald-800">{price}</p>
-            <h1 className="mt-2 text-2xl font-bold text-stone-900">{ad.title}</h1>
-
-            <p className="mt-2 text-sm text-stone-500">
-              {ad.location.ville} · {ad.category.name}
-            </p>
-            {ad.condition && (
-              <p className="mt-1 text-sm text-stone-500">État : {CONDITION_LABELS[ad.condition]}</p>
-            )}
-            <p className="mt-1 text-sm text-stone-500">Publiée le {publishedDate}</p>
-
-            <h2 className="mt-6 font-semibold text-stone-900">Description</h2>
-            <p className="mt-1 whitespace-pre-line text-stone-700">
-              {ad.description ? ad.description : 'Aucune description.'}
-            </p>
-
-            <p className="mt-6 text-sm text-stone-600">
-              Vendeur : {ad.user.name ? ad.user.name : 'Utilisateur'}
-            </p>
-          </div>
+          <AdInfo ad={ad} />
         </article>
       )}
     </div>

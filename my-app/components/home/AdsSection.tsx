@@ -1,5 +1,5 @@
 import type { Ad } from '@/app/types'
-import AdCard from './AdCard'
+import AdCard from '../ads/AdCard'
 
 type Props = {
   id?: string

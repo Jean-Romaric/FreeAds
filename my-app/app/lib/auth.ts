@@ -21,8 +21,7 @@ export function getAuthUser(request: Request): DecodedToken { //getAuthUser cont
     try{
         const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as DecodedToken
         return decoded 
-    }
-    catch(error){
+    }catch(error){
         throw new Error('ACCES NON AUTORISE')
     }
 }

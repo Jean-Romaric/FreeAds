@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { getAds } from '@/app/services/ads.service'
 import type { Ad, AdFilters } from '@/app/types'
-import AdCard from './AdCard'
+import AdCard from '../ads/AdCard'
 
 export default function SearchResults() {
     const searchParams = useSearchParams()
