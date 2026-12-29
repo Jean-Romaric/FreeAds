@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { getAdById } from '@/app/services/ads.service'
 import type { AdDetail } from '@/app/types'
+import PhotoGallery from '@/components/ads/PhotoGallery'
 
 const CONDITION_LABELS = {
   nouveau: 'Nouveau',
@@ -27,7 +28,6 @@ export default function AdDetailPage() {
 
   useEffect(() => {
     let cancelled = false
-
     async function loadAd() {
       setAd(null)
       setError(null)//pourquoi mettre ces elament dans le useEffect a nuul encore ??
@@ -95,20 +95,11 @@ export default function AdDetailPage() {
 
       {ad && (
         <article className="grid gap-6 md:grid-cols-2">
-          <div className="aspect-[4/3] overflow-hidden rounded-lg bg-stone-100">
-            {ad.photos.length > 0 ? (
-              <img
-                src={ad.photos[0].url}//[{id:1, url:https}, {id:2, url:https}]
-                alt={ad.title ? ad.title : 'Photo de l\'annonce'}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center text-stone-400">
-                Pas de photo
-              </div>
-            )}
-          </div>
-
+          <PhotoGallery
+            key={ad.id}
+            photos={ad.photos}
+            title={ad.title ? ad.title : 'Annonce'}
+          />
           <div>
             <p className="text-2xl font-bold text-emerald-800">{price}</p>
             <h1 className="mt-2 text-2xl font-bold text-stone-900">{ad.title}</h1>
