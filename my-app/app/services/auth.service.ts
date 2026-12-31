@@ -15,7 +15,7 @@ async function post(path: string, body: unknown) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
-  const data = await res.json().catch(() => null)
+  const data = await res.json().catch(() => null)  
   if (res.ok === false) {
     let message = 'Une erreur est survenue'
 
@@ -27,11 +27,24 @@ async function post(path: string, body: unknown) {
   }
   return data
 }
-
 //-----------------------------------------------------
 export function loginRequest(email: string, password: string): Promise<AuthResponse> {
 
-  return post('/api/auth/login', { email, password })
+  return post('/api/auth/login', { email, password }).then((data) => {
+    if (
+      !data ||
+      typeof data.token !== 'string' ||
+      !data.user ||
+      typeof data.user !== 'object' ||
+      typeof data.user.id !== 'number' ||
+      typeof data.user.email !== 'string' ||
+      (data.user.name !== null && typeof data.user.name !== 'string') ||
+      (data.user.role !== 'user' && data.user.role !== 'admin')
+    ) {
+      throw new Error('Réponse de connexion invalide')
+    }
+    return data as AuthResponse
+  })
 }
 
 export async function registerRequest(input: RegisterInput): Promise<AuthResponse> {

@@ -7,8 +7,8 @@ type Props = {
   placeholder?:string
   required?: boolean
   autoComplete?: string
-  className:string
-  maxLength:number
+  className?:string
+  maxLength?:number
 }
 
 

@@ -2,10 +2,8 @@ import { prisma } from '@/app/lib/prisma'
 import bcrypt from 'bcrypt'
 import { NextResponse } from 'next/server'
 import Jwt from 'jsonwebtoken'
-import { sendWelcomeEmail } from '@/app/lib/email'
-import { notDelete } from '@/app/lib/sof-delete'
 
-
+const INVALID_CREDENTIALS = "mot de passe ou email incorrect"
 
 export async function POST(request: Request) {
    try {
@@ -23,19 +21,16 @@ export async function POST(request: Request) {
          }
       })
       if (!user) {
-         return NextResponse.json({ error: "Email ou mot de passe incorrect" })
+         return NextResponse.json({ error: INVALID_CREDENTIALS }, { status: 401 })
       }
 
-      const password = typeof user.password === 'string' ? body.password.trim() : '' //condition ternaire
-      //
-
       if (typeof user.password !== 'string') {
-         return NextResponse.json({ error: "Mot de passe incorrect" }, { status: 400 })
+         return NextResponse.json({ error: INVALID_CREDENTIALS }, { status: 401 })
       }
 
       const passwordMatches = await bcrypt.compare(body.password, user.password)
       if (!passwordMatches) {
-         return NextResponse.json({ error: "Mot de passe incorrect" }, { status: 400 })
+         return NextResponse.json({ error: INVALID_CREDENTIALS }, { status: 401 })
       }
       const token = Jwt.sign(
          { userId: user.id, role: user.role },
