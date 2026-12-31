@@ -1,6 +1,7 @@
 import type { AdDetail } from '@/app/types'
 import { formatPrice, getConditionLabel, formatDate } from '@/app/lib/format'
 import SellerCard from '../home/SellerCard'
+import ContactButton from './ContactButton'
 
 type Props = {
   ad: AdDetail
@@ -59,8 +60,7 @@ export default function AdInfo(props: Props) {
       <p className="mt-1 whitespace-pre-line text-stone-700">{description}</p>
 
       <SellerCard name={ad.user.name} picture={ad.user.picture} />
-
-      {/* Le bouton "Contacter le vendeur" viendra ici (étape 6) */}
+        <ContactButton adId={ad.id} sellerId={ad.user.id} />
     </div>
   )
 }
