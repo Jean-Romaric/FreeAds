@@ -28,13 +28,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(JSON.parse(savedUser))//convetit en objet javascript
       }
     } catch {
-      // données illisibles : on reste déconnecté
+      //données illisibles : on reste déconnecté
     }
     setLoading(false)
   }, [])
 
   function login(newToken: string, newUser: AuthUser) {
-
     localStorage.setItem('token', newToken)
     localStorage.setItem('user', JSON.stringify(newUser))// met en text json
     setToken(newToken)

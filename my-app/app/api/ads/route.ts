@@ -5,9 +5,11 @@ import { isValidCloudinaryUrl } from '@/app/lib/cloudinary-url';
 
 
 const MAX_INT = 2147483647
+const MIN_PHOTOS = 1
+const MAX_PHOTOS = 4
 type Condition = 'nouveau' | 'bon_etat' | 'use'
 const CONDITIONS: Condition[] = ['nouveau', 'bon_etat', 'use']//Ici, tu écris d’abord le type à la main, puis tu dis que la liste ne peut contenir que des valeurs de ce type.
-
+const VALID_CONDITIONS = ['nouveau', 'bon_etat', 'use'] 
 
 // Lit un paramètre entier : absent → undefined, présent mais invalide → erreur
 function readInt(params: URLSearchParams, name: string): number | undefined {
@@ -110,101 +112,151 @@ export async function GET(request: Request) {
     }
 }
 
+// Un identifiant valide est un nombre entier compris entre 1 et MAX_INT
+function isValidId(value: unknown): boolean {
+  if (typeof value !== 'number') {
+    return false
+  }
+  if (!Number.isInteger(value)) {
+    return false
+  }
+  if (value < 1 || value > MAX_INT) {
+    return false
+  }
+  return true
+}
+
 export async function POST(request: Request) {
+  try {
+    // 1. Qui fait la requête ?
+    const authUser = getAuthUser(request)
+
+    // 2. Lire le corps de la requête
+    let body
     try {
-        const MAX_INT = 2147483647
-        const body = await request.json()
-        const authUser = getAuthUser(request)
-        //console.log(authUser.userId);
-
-        // if (!authUser) {Cette ligne sert a rien
-        //     return NextResponse.json({ error: "interdit" }, { status: 403 })
-        // }
-
-        if (typeof body.title !== 'string') {
-            return NextResponse.json({ error: 'Le titre doit être une chaîne de caractères' }, { status: 400 })
-        }
-        const title = body.title.trim().replace(/\s+/g, ' ')
-        if (title === '') {
-            return NextResponse.json({ error: 'Le titre est requis' }, { status: 400 })
-        }
-        if (!/^\p{L}(?:[\p{L}\p{N}]|[ '\u002D])*$/u.test(title)) {
-            return NextResponse.json({ error: 'Le titre doit commencer par une lettre et contenir uniquement des lettres, chiffres, espaces, apostrophes ou tirets' }, { status: 400 })
-        }
-
-        if (!authUser.userId || !body.categoryId || !body.locationId) {
-            return NextResponse.json({ error: "Il manque surement l'id d'un champs" }, { status: 400 })//message: un champ manquant
-        }
-
-        if (body.price !== undefined) {
-            if (typeof body.price !== 'number' || isNaN(body.price)) {
-                return NextResponse.json({ error: 'Le prix doit être un nombre valide' }, { status: 400 })
-            }
-            if (body.price < 0) {
-                return NextResponse.json({ error: 'Le prix ne peut pas être négatif' }, { status: 400 })
-            }
-            if (body.price > MAX_INT) {
-                return NextResponse.json({ error: 'Le prix dépasse la valeur maximale autorisée' }, { status: 400 })
-            }
-        }
-        if (body.photos === undefined) {
-            return NextResponse.json({ error: 'Au moins une photo requise' }, { status: 400 })
-        }
-        if (body.photos !== undefined && !Array.isArray(body.photos)) {
-            return NextResponse.json({ error: 'Les photos doivent être envoyées dans un tableau' }, { status: 400 })
-        }
-        if (Array.isArray(body.photos) && body.photos.length > 3) {
-            return NextResponse.json({ error: 'Le nombre maximum de photos est 3' }, { status: 400 })
-        }
-        if (Array.isArray(body.photos) && body.photos.length === 0) {
-            return NextResponse.json({ error: 'Au moins une photo requise' }, { status: 400 })
-        }
-
-        // ads (photos)
-        if (Array.isArray(body.photos)) {// Array.isArray() permet de vérifier si une valeur est un tableau (Array) 
-            const allValid = body.photos.every(
-                (url: unknown) => typeof url === 'string' && isValidCloudinaryUrl(url)
-            )
-            if (!allValid) {
-                return NextResponse.json({ error: 'Une ou plusieurs photos sont invalides' }, { status: 400 })
-            }
-        }
-
-        const description = body.description ? body.description.trim().replace(/\s+/g, ' ') : undefined
-        const [user, category, location] = await Promise.all([ // Vérifie que les entités liées existent bien avant de créer l'annonce
-            prisma.user.findUnique({ where: { id: Number(authUser.userId) } }),//ici
-            prisma.category.findUnique({ where: { id: Number(body.categoryId) } }),
-            prisma.location.findUnique({ where: { id: Number(body.locationId) } })
-        ]);//const user = prisma.user.findUnique({ where: { id: Number(body.userId) } })
-        if (!user) return NextResponse.json({ error: 'Utilisateur introuvable' }, { status: 404 })
-        if (!category) return NextResponse.json({ error: 'Catégorie introuvable' }, { status: 404 })
-        if (!location) return NextResponse.json({ error: 'Localisation introuvable' }, { status: 404 })
-
-        const validConditions = ['nouveau', 'bon_etat', 'use']
-        if (body.condition !== undefined && !validConditions.includes(body.condition)) {
-            return NextResponse.json({ error: 'Condition invalide soit: nouveau, bon_etat, usé' }, { status: 400 })
-        }
-        const ad = await prisma.ad.create({
-            data: {
-                title,
-                price: body.price,      // JE dois aussi bloquer pour dire uniquement des nombres réel pas string
-                description,
-                condition: body.condition,
-                photos: {
-                    create: body.photos?.map((url: string) => ({ url: url })) ?? []
-                },
-                userId: Number(authUser.userId),
-                categoryId: Number(body.categoryId),  // si categorie  n'exite pas aussi "Erreur"
-                locationId: Number(body.locationId)
-            },
-            include: { photos: true, category: true, location: true }
-        })
-        return NextResponse.json(ad, { status: 201 });
-    } catch (error) {
-        if (error instanceof Error && error.message === 'ACCES NON AUTORISE') {
-            return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
-        }
-        console.error(error)
-        return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
+      body = await request.json()
+    } catch {
+      return NextResponse.json({ error: 'Corps de requête vide ou JSON invalide' }, { status: 400 })
     }
+    if (body === null || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Corps de requête invalide' }, { status: 400 })
+    }
+
+    // 3. Titre
+    if (typeof body.title !== 'string') {
+      return NextResponse.json({ error: 'Le titre doit être une chaîne de caractères' }, { status: 400 })
+    }
+    const title = body.title.trim().replace(/\s+/g, ' ')
+    if (title === '') {
+      return NextResponse.json({ error: 'Le titre est requis' }, { status: 400 })
+    }
+    if (title.length > 255) {
+      return NextResponse.json({ error: 'Le titre ne peut pas dépasser 255 caractères' }, { status: 400 })
+    }
+    if (!/^\p{L}(?:[\p{L}\p{N}]|[ '’\u002D])*$/u.test(title)) {
+      return NextResponse.json(
+        { error: 'Le titre doit commencer par une lettre et contenir uniquement des lettres, chiffres, espaces, apostrophes ou tirets' },
+        { status: 400 }
+      )
+    }
+
+    // 4. Description (obligatoire) : on garde les retours à la ligne
+    if (typeof body.description !== 'string') {
+      return NextResponse.json({ error: 'La description est requise' }, { status: 400 })
+    }
+    const description = body.description.trim()
+    if (description === '') {
+      return NextResponse.json({ error: 'La description est requise' }, { status: 400 })
+    }
+    if (description.length > 2000) {
+      return NextResponse.json({ error: 'La description ne peut pas dépasser 2000 caractères' }, { status: 400 })
+    }
+
+    // 5. Prix (facultatif)
+    if (body.price !== undefined) {
+      if (!Number.isInteger(body.price)) {
+        return NextResponse.json({ error: 'Le prix doit être un nombre entier' }, { status: 400 })
+      }
+      if (body.price < 0 || body.price > MAX_INT) {
+        return NextResponse.json({ error: 'Le prix doit être compris entre 0 et 2147483647' }, { status: 400 })
+      }
+    }
+
+    // 6. Catégorie et ville
+    if (!isValidId(body.categoryId)) {
+      return NextResponse.json({ error: 'Catégorie invalide' }, { status: 400 })
+    }
+    if (!isValidId(body.locationId)) {
+      return NextResponse.json({ error: 'Ville invalide' }, { status: 400 })
+    }
+
+    // 7. État de l'article (facultatif)
+    if (body.condition !== undefined) {
+      if (!VALID_CONDITIONS.includes(body.condition)) {
+        return NextResponse.json({ error: 'Condition invalide : nouveau, bon_etat ou use' }, { status: 400 })
+      }
+    }
+
+    // 8. Photos : un tableau de 1 à 4 URLs Cloudinary
+    if (!Array.isArray(body.photos)) {
+      return NextResponse.json(
+        { error: 'Les photos doivent être envoyées dans un tableau (1 à 4 photos)' },
+        { status: 400 }
+      )
+    }
+    if (body.photos.length < MIN_PHOTOS) {
+      return NextResponse.json({ error: 'Au moins une photo est requise' }, { status: 400 })
+    }
+    if (body.photos.length > MAX_PHOTOS) {
+      return NextResponse.json({ error: 'Le nombre maximum de photos est 4' }, { status: 400 })
+    }
+
+    const photosToCreate: { url: string }[] = []
+    for (let i = 0; i < body.photos.length; i++) {
+      const url = body.photos[i]
+      if (typeof url !== 'string' || url.length > 500 || !isValidCloudinaryUrl(url)) {
+        return NextResponse.json({ error: 'Une ou plusieurs photos sont invalides' }, { status: 400 })
+      }
+      photosToCreate.push({ url: url })
+    }
+
+    // 9. Les éléments liés existent-ils, et ne sont-ils pas supprimés ?
+    const user = await prisma.user.findUnique({ where: { id: authUser.userId } })
+    if (user === null || user.deletedAt !== null) {
+      return NextResponse.json({ error: 'Compte introuvable ou supprimé' }, { status: 403 })
+    }
+
+    const category = await prisma.category.findUnique({ where: { id: body.categoryId } })
+    if (category === null || category.deletedAt !== null) {
+      return NextResponse.json({ error: 'Catégorie introuvable' }, { status: 404 })
+    }
+
+    const location = await prisma.location.findUnique({ where: { id: body.locationId } })
+    if (location === null || location.deletedAt !== null) {
+      return NextResponse.json({ error: 'Ville introuvable' }, { status: 404 })
+    }
+
+    // 10. Création : le statut est toujours "en_attente" (valeur par défaut de la base)
+    const ad = await prisma.ad.create({
+      data: {
+        title: title,
+        price: body.price,
+        description: description,
+        condition: body.condition,
+        userId: authUser.userId,
+        categoryId: body.categoryId,
+        locationId: body.locationId,
+        photos: { create: photosToCreate }
+      },
+      include: { photos: true, category: true, location: true }
+    })
+
+    return NextResponse.json(ad, { status: 201 })
+  } catch (error) {
+    if (error instanceof Error && error.message === 'UNAUTHORIZED') {
+      return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+    }
+    console.error(error)
+    return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
+  }
 }

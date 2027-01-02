@@ -32,7 +32,6 @@ export default function ContactButton(props: Props) {
         method: 'POST',
         body: JSON.stringify({ adId: props.adId }),
       })
-
       router.push('/messages/' + conversation.id)
     } catch (err) {
       if (err instanceof Error) {
@@ -46,7 +45,7 @@ export default function ContactButton(props: Props) {
   }
 
   // 1. On ne sait pas encore si l'utilisateur est connecté : on n'affiche rien
-  if (auth.loading) {
+  if (auth.loading) { //On ne sait pas encore si l'utilisateur est connecté : on n'affiche rien, après quand auth.loading devient false c'est a dire que AuthContext a recuperer le token et user dans le localStorage La fonction ContactButton est réexécutée depuis le début.
     return null
   }
 
@@ -79,7 +78,7 @@ export default function ContactButton(props: Props) {
         {submitting ? 'Ouverture de la conversation…' : 'Contacter le vendeur'}
       </button>
 
-      {error && (
+      {error  && (
         <p role="alert" className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </p>

@@ -1,10 +1,12 @@
 // Appels vers les routes protégées : ajoute automatiquement le token
 
 
-
-
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
 
+  //   const options = {
+  //   method: 'POST',
+  //   body: 'adId'
+  // }
 
   const token = localStorage.getItem('token')
   const headers = new Headers(options.headers)
@@ -19,16 +21,11 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   }
 
 
-//   const options = {
-//   method: 'POST',
-//   body: 'Bonjour'
-// }
-
-  const res = await fetch(path,{
+  const res = await fetch(path, {
     ...options,
     headers
-    }//deuxième argument est un objet qui permet de configurer ta requête HTTP.
-  )   
+  }//deuxième argument est un objet qui permet de configurer ta requête HTTP.
+  )
   const data = await res.json().catch(() => null)
 
   // Token expiré ou invalide : on déconnecte et on renvoie vers la connexion

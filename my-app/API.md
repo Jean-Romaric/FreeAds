@@ -19,7 +19,6 @@ Authorization: Bearer <token>
 Le token est obtenu par `POST /api/auth/login` ou `POST /api/auth/register`. Il expire après **7 jours**. Les routes d’administration exigent en plus que le rôle du token soit `admin`.
 
 Exemple de connexion :
-
 ```ts
 type LoginResponse = {
   token: string;
