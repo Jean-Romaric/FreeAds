@@ -25,7 +25,7 @@ export default function ContactButton(props: Props) {
 
   async function handleContact() {
     setError(null)
-    setSubmitting(true)
+    setSubmitting(true) 
 
     try {
       const conversation = await apiFetch<ConversationResult>('/api/conversations', {
