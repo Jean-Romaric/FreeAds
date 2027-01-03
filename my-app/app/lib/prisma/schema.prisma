@@ -52,7 +52,6 @@ model User {
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @default(now()) @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
-
   // Relations inverses
   ads              Ad[]
   favorites        Favorite[]
@@ -74,9 +73,7 @@ model Category {
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @default(now()) @map("updated_at")// pas neccessaire,  soit tu crée soit tu supprime.
   deletedAt DateTime? @map("deleted_at")
-
   ads Ad[]
-
   @@map("categories")
 }
 

@@ -71,9 +71,9 @@ export type CreateAdInput = {
   description: string
   categoryId: number
   locationId: number
+  price: number
+  condition: 'nouveau' | 'bon_etat' | 'use'
   photos: string[]
-  price?: number
-  condition?: 'nouveau' | 'bon_etat' | 'use'
 }
 
 export type CreatedAd = {
